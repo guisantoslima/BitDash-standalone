@@ -264,6 +264,18 @@ func TestBaseCurrencyChosenOnSetup(t *testing.T) {
 			t.Errorf("tela de criação sem a moeda %s", c)
 		}
 	}
+	// #42: nenhuma moeda vem pré-marcada; o grupo é obrigatório.
+	if strings.Contains(rec.Body.String(), "checked") {
+		t.Error("tela de criação não deveria trazer moeda pré-marcada")
+	}
+	if !strings.Contains(rec.Body.String(), `name="currency" value="BRL" required`) {
+		t.Error("grupo de moeda deveria ser obrigatório")
+	}
+	// Sem moeda: recusa com 400 e não cria o cofre.
+	rec = hs.do("POST", "/setup-password", url.Values{"password": {pw}, "confirm": {pw}}, false)
+	if rec.Code != http.StatusBadRequest || hs.v.Exists() {
+		t.Fatalf("criação sem moeda deveria dar 400: %d", rec.Code)
+	}
 	rec = hs.do("POST", "/setup-password", url.Values{"password": {pw}, "confirm": {pw}, "currency": {"JPY"}}, true)
 	if !strings.Contains(rec.Body.String(), "moeda base") || hs.v.Exists() {
 		t.Fatalf("moeda inválida aceita: %s", rec.Body.String())

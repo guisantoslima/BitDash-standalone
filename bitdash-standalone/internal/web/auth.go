@@ -105,7 +105,8 @@ func (a *Auth) entryPath() string {
 // na primeira abertura. Leia com BaseCurrency(web.DB(r)).
 const SettingBaseCurrency = "base_currency"
 
-// BaseCurrencies são as moedas base aceitas no piloto (a primeira é o padrão).
+// BaseCurrencies são as moedas base aceitas no piloto. Na criação do cofre
+// nenhuma vem marcada (#42); BRL é só o valor de leitura quando não há escolha salva.
 var BaseCurrencies = []string{"BRL", "USD", "EUR"}
 
 // BaseCurrency devolve a moeda base salva, ou BRL se não houver.
