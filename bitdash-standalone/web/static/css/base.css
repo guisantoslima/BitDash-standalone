@@ -1,6 +1,10 @@
 /*
  * BitDash: padrão visual compartilhado (inspirado no Human Interface
- * Guidelines da Apple). Claro/escuro automático pelo sistema.
+ * Guidelines da Apple). Tema claro/escuro escolhido no cabeçalho (#47):
+ * o script inline do layout grava data-theme="light|dark" no <html> antes
+ * do primeiro desenho; "seguir o sistema" resolve para um dos dois.
+ * Cores de texto usam as variantes acessíveis da Apple (contraste AA 4,5:1
+ * sobre --bd-surface e --bd-bg nos dois temas).
  * Use as variáveis --bd-* e as classes .bd-* nos módulos; não crie cores
  * soltas. Arquivos de módulo podem complementar, nunca sobrescrever tokens.
  */
@@ -12,13 +16,15 @@
   --bd-text: #1d1d1f;
   --bd-text-2: #6e6e73;        /* secundário */
   --bd-separator: rgba(60, 60, 67, .18);
-  --bd-accent: #007aff;        /* systemBlue */
+  --bd-accent: #0066cc;        /* links e texto azul (5,6:1) */
+  --bd-accent-fill: #0066cc;   /* fundo de botão primário */
   --bd-accent-text: #ffffff;
-  --bd-green: #34c759;
-  --bd-red: #ff3b30;
-  --bd-orange: #ff9500;
+  --bd-green: #248a3d;         /* variantes acessíveis (alto contraste) */
+  --bd-red: #d70015;
+  --bd-orange: #c93400;
   --bd-btc: #f7931a;
   --bd-segment-selected: #ffffff;
+  color-scheme: light;
 
   /* Forma e espaço */
   --bd-radius: 12px;
@@ -36,21 +42,27 @@
   --bd-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bd-bg: #000000;
-    --bd-surface: #1c1c1e;     /* secondarySystemGroupedBackground */
-    --bd-surface-2: #2c2c2e;
-    --bd-text: #f5f5f7;
-    --bd-text-2: #98989d;
-    --bd-separator: rgba(84, 84, 88, .6);
-    --bd-accent: #0a84ff;
-    --bd-green: #30d158;
-    --bd-red: #ff453a;
-    --bd-orange: #ff9f0a;
-    --bd-shadow: none;
-    --bd-segment-selected: #636366;
-  }
+:root[data-theme="dark"] {
+  --bd-bg: #000000;
+  --bd-surface: #1c1c1e;       /* secondarySystemGroupedBackground */
+  --bd-surface-2: #2c2c2e;
+  --bd-text: #f5f5f7;
+  --bd-text-2: #98989d;
+  --bd-separator: rgba(84, 84, 88, .6);
+  --bd-accent: #409cff;        /* legível também sobre --bd-surface-2 */
+  --bd-accent-fill: #0071e3;   /* branco sobre ele: 4,7:1 */
+  --bd-green: #30d158;
+  --bd-red: #ff6961;
+  --bd-orange: #ff9f0a;
+  --bd-shadow: none;
+  --bd-segment-selected: #636366;
+  color-scheme: dark;
+}
+
+/* Troca de tema: cores fazem crossfade curto, nada se move (#47).
+   A classe só existe durante a troca; no carregamento não há transição. */
+.bd-theme-switching, .bd-theme-switching *, .bd-theme-switching *::before, .bd-theme-switching *::after {
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease !important;
 }
 
 * { box-sizing: border-box; }
@@ -91,7 +103,22 @@ small, .bd-small { font-size: .8125rem; letter-spacing: .01em; }
 .bd-nav { display: flex; gap: var(--bd-space-1); flex: 1; }
 .bd-nav a { color: var(--bd-text-2); padding: 6px 10px; border-radius: var(--bd-radius-sm); font-weight: 500; }
 .bd-nav a:hover, .bd-nav a[aria-current="page"] { color: var(--bd-text); background: var(--bd-surface-2); text-decoration: none; }
-.bd-lock { margin: 0 0 0 auto; }
+.bd-lock { margin: 0; }
+
+/* Seletor de tema (#47): três botões com aria-pressed, no estilo do
+   controle segmentado do macOS (Aparência: Claro, Escuro, Automático). */
+.bd-theme { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; background: var(--bd-surface-2); margin-left: auto; }
+.bd-theme button {
+  display: inline-grid; place-items: center; width: 32px; height: 28px; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--bd-text-2); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.bd-theme button:hover { color: var(--bd-text); }
+.bd-theme button[aria-pressed="true"] { background: var(--bd-segment-selected); color: var(--bd-text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.bd-theme button:active { transform: scale(.94); transition: transform 100ms ease-out; }
+.bd-theme button:focus-visible { outline: 2px solid var(--bd-accent); outline-offset: 1px; }
+.bd-theme svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bd-theme svg .bd-fill { fill: currentColor; stroke: none; }
 
 .bd-container { max-width: 1120px; margin: 0 auto; padding: var(--bd-space-6) var(--bd-space-5); }
 .bd-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -.022em; margin: 0 0 var(--bd-space-4); }
@@ -115,7 +142,7 @@ small, .bd-small { font-size: .8125rem; letter-spacing: .01em; }
 /* Resposta no toque (pointer-down), não no clique */
 .bd-btn:active:not(:disabled) { transform: scale(.97); filter: brightness(.92); }
 .bd-btn:disabled { opacity: .5; cursor: default; }
-.bd-btn-primary { background: var(--bd-accent); color: var(--bd-accent-text); }
+.bd-btn-primary { background: var(--bd-accent-fill); color: var(--bd-accent-text); }
 .bd-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .bd-btn-secondary { background: var(--bd-surface-2); color: var(--bd-accent); }
 .bd-btn-secondary:hover:not(:disabled) { filter: brightness(.96); }
@@ -173,13 +200,14 @@ small, .bd-small { font-size: .8125rem; letter-spacing: .01em; }
 /* Acessibilidade: movimento, transparência e contraste reduzidos */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
-  .bd-btn:active:not(:disabled) { transform: none; }
+  .bd-btn:active:not(:disabled), .bd-theme button:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .bd-topbar { background: var(--bd-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --bd-separator: var(--bd-text-2); }
+  .bd-theme button[aria-pressed="true"] { outline: 1px solid var(--bd-text); }
   .bd-card { border: 1px solid var(--bd-separator); }
   .bd-topbar { background: var(--bd-surface); backdrop-filter: none; }
 }

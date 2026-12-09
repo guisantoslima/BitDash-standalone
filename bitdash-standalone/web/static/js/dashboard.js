@@ -33,7 +33,7 @@
     charts = [];
   }
 
-  function render() {
+  function render(instant) {
     destroy();
     var root = document.getElementById("dash");
     var dataEl = document.getElementById("dash-data");
@@ -58,7 +58,7 @@
     Chart.defaults.font.size = 12;
     Chart.defaults.color = t.text2;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    Chart.defaults.animation.duration = reduce ? 0 : 400;
+    Chart.defaults.animation.duration = reduce || instant ? 0 : 400;
 
     var tooltip = {
       backgroundColor: t.surface,
@@ -206,12 +206,11 @@
   function boot() {
     render();
     document.body.addEventListener("htmx:afterSettle", function (e) {
-      if (e.target && (e.target.id === "dash-body" || document.getElementById("dash-body"))) render();
+      if (e.target && (e.target.id === "dash-body" || document.getElementById("dash-body"))) render(false);
     });
-    if (window.matchMedia) {
-      var mq = window.matchMedia("(prefers-color-scheme: dark)");
-      (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(render);
-    }
+    // Tema trocado no cabeçalho ou pelo sistema (#47): redesenha com as
+    // cores novas, sem animar as séries de novo.
+    document.addEventListener("bd:themechange", function () { render(true); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

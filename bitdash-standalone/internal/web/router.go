@@ -56,6 +56,8 @@ func NewRouter(d Deps, modules ...Module) http.Handler {
 		pr.Use(auth.RequireUnlocked)
 
 		pr.Post("/lock", auth.HandleLock)
+		pr.Get("/api/settings/theme", handleGetTheme)
+		pr.Post("/api/settings/theme", auth.handleSaveTheme)
 		pr.Get("/", func(w http.ResponseWriter, req *http.Request) {
 			http.Redirect(w, req, "/dashboard", http.StatusSeeOther)
 		})
