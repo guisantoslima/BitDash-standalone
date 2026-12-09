@@ -51,21 +51,34 @@ O visual segue o estilo Apple, com tema claro e escuro.
 - A troca acontece na hora, sem recarregar, e os gráficos do painel mudam de cor junto.
 - A escolha fica salva no cofre (`app_settings.theme`: `light`, `dark` ou `system`) e no navegador (`localStorage`, chave `bitdash.theme`). O navegador é lido antes de a página aparecer, para não piscar o tema errado. Na tela de desbloqueio vale o que está no navegador; depois de desbloquear, a escolha vai para o cofre. Em outro navegador ou porta, o valor do cofre é restaurado.
 
+### Primeira abertura e desbloqueio
+
+Na primeira abertura você escolhe a moeda base (nenhuma vem marcada) e cria a senha do cofre. Nas próximas, só a senha.
+
+| Tema claro | Tema escuro |
+| :---: | :---: |
+| <img src="docs/images/v0/criar-cofre-claro.png" alt="Tela Proteja seus dados no tema claro, com moeda base e senha" width="440"> | <img src="docs/images/v0/criar-cofre-escuro.png" alt="Tela Proteja seus dados no tema escuro" width="440"> |
+| <img src="docs/images/v0/desbloqueio-claro.png" alt="Tela de desbloqueio no tema claro" width="440"> | <img src="docs/images/v0/desbloqueio-escuro.png" alt="Tela de desbloqueio no tema escuro" width="440"> |
+
 ### Painel (tema claro)
 
 <p align="center"><img src="docs/images/v0/painel-claro.png" alt="Painel do BitDash no tema claro, com KPIs, gráficos e tabela por ativo" width="900"></p>
 
 ### Painel (tema escuro)
 
-<p align="center"><img src="docs/images/v0/painel-escuro.png" alt="Painel do BitDash no tema escuro" width="900"></p>
+<p align="center"><img src="docs/images/v0/painel-escuro.png" alt="Painel do BitDash no tema escuro, com os gráficos nas cores do tema" width="900"></p>
 
 ### Ativos
 
-<p align="center"><img src="docs/images/v0/ativos-claro.png" alt="Tela de ativos com saldo, investido e status" width="900"></p>
+| Tema claro | Tema escuro |
+| :---: | :---: |
+| <img src="docs/images/v0/ativos-claro.png" alt="Tela de ativos no tema claro, com saldo, investido e status" width="440"> | <img src="docs/images/v0/ativos-escuro.png" alt="Tela de ativos no tema escuro" width="440"> |
 
 ### Transações
 
-<p align="center"><img src="docs/images/v0/transacoes-claro.png" alt="Tela de transações com filtros por ativo, tipo e período" width="900"></p>
+| Tema claro | Tema escuro |
+| :---: | :---: |
+| <img src="docs/images/v0/transacoes-claro.png" alt="Tela de transações no tema claro, com filtros por ativo, tipo e período" width="440"> | <img src="docs/images/v0/transacoes-escuro.png" alt="Tela de transações no tema escuro" width="440"> |
 
 ---
  
@@ -103,7 +116,7 @@ Templates, CSS, HTMX e Chart.js vão embutidos no executável: ele roda de qualq
 ### Primeira execução: moeda base e senha
 
 1. O app cria a pasta `BitDashData/` (padrão: `%USERPROFILE%\BitDashData` no Windows, `~/BitDashData` no Linux/macOS; troque com `BITDASH_WORKSPACE_PATH`).
-2. A tela **Proteja seus dados** pede a **moeda base** (BRL, USD ou EUR) e uma **senha** (mínimo 8 caracteres).
+2. A tela **Proteja seus dados** pede a **moeda base** (BRL, USD ou EUR, sem nenhuma pré-marcada) e uma **senha** (mínimo 8 caracteres). A moeda não pode ser trocada depois.
 3. Pronto: você cai no **Painel**. Cadastre um ativo em **Ativos** e registre entradas e retiradas em **Transações**.
 
 ### Dados de exemplo (seed)
@@ -254,7 +267,7 @@ flowchart TD
 ### v0 — Demo visual (concluída)
 
 **🔐 Cofre de dados**
-- [x] Primeira abertura: escolha da moeda base (BRL, USD ou EUR) e criação da senha
+- [x] Primeira abertura: escolha obrigatória da moeda base (BRL, USD ou EUR, sem padrão marcado) e criação da senha
 - [x] Dados em `.zip` AES-256; tela de desbloqueio; bloqueio manual e por 15 min de inatividade
 - [x] Regravação automática e recuperação após queda
 
@@ -318,6 +331,7 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - Templates, CSS, HTMX e Chart.js embutidos no executável (roda offline e de qualquer pasta).
 ### Fixed
 - Layout base renderizava sem `<head>` (HTMX nunca carregava).
+- Moeda base vinha com BRL pré-marcado na criação do cofre; agora a escolha é obrigatória e sem padrão (#42).
 
 ## [Unreleased]
 ### Planned

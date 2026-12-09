@@ -30,11 +30,11 @@
       <legend>Moeda base</legend>
       <div class="bd-segmented bd-segmented-block" role="radiogroup">
         {{range $i, $c := .Currencies}}
-        <input type="radio" id="cur-{{$c}}" name="currency" value="{{$c}}" {{if eq $i 0}}checked{{end}}>
+        <input type="radio" id="cur-{{$c}}" name="currency" value="{{$c}}" {{if eq $i 0}}required{{end}}>
         <label for="cur-{{$c}}">{{$c}}</label>
         {{end}}
       </div>
-      <small class="bd-muted">Moeda em que valores e gráficos são exibidos.</small>
+      <small class="bd-muted">Escolha uma. É a moeda em que valores e gráficos são exibidos e não pode ser trocada depois.</small>
     </fieldset>
     {{end}}
     <div class="bd-field">
