@@ -147,6 +147,18 @@ BITDASH_VAULT_PASSWORD=suasenha make seed
 | Botão **Bloquear**, 15 min parado ou fechar o app (Ctrl+C / fechar a janela) | Cofre regravado e o banco em claro apagado |
 | Queda (luz, kill) | Na próxima abertura, após a senha, as últimas alterações são recuperadas |
 
+### Levar seus dados para outra máquina
+
+Todos os seus dados estão num único arquivo, o `bitdash.vault.zip`. Para levá-los para outro computador:
+
+1. Na máquina antiga, feche o app e guarde uma cópia de `%USERPROFILE%\BitDashData\bitdash.vault.zip`. Tenha a senha desse cofre em mãos.
+2. Na máquina nova, gere a build a partir do repositório (veja [Início rápido](#-início-rápido)).
+3. Rode o app uma vez (crie uma senha qualquer) e feche-o. Isso cria a pasta `BitDashData/`.
+4. Com o app **fechado**, apague a pasta `%USERPROFILE%\BitDashData\temp` e copie o seu `bitdash.vault.zip` por cima de `%USERPROFILE%\BitDashData\bitdash.vault.zip`.
+5. Abra o app e digite a **senha do arquivo copiado** (não a senha criada no passo 3).
+
+> ⚠️ Use na máquina nova uma versão do app igual ou mais nova que a da máquina antiga. Um cofre criado ou aberto numa versão mais nova não deve ser aberto num app mais antigo.
+
 ---
  
 ## 🏗️ Estrutura do workspace
@@ -276,7 +288,6 @@ A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. De
 | Motor analítico em Python | [#37](https://github.com/guisantoslima/BitDash-standalone/issues/37) |
 | Backup e restauração dos dados | [#38](https://github.com/guisantoslima/BitDash-standalone/issues/38) |
 | Onboarding da primeira execução | [#40](https://github.com/guisantoslima/BitDash-standalone/issues/40) |
-| Pacote `.zip` para Windows | [#41](https://github.com/guisantoslima/BitDash-standalone/issues/41) |
 
 ---
 
@@ -301,7 +312,7 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 ### Planned
-- Itens do milestone v1: CI, troca de senha, motor Python, backup/restauração, onboarding, pacote .zip Windows.
+- Itens do milestone v1: CI, troca de senha, motor Python, backup/restauração, onboarding.
 ```
 
 ---
