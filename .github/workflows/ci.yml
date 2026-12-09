@@ -1,12 +1,11 @@
 # CI do BitDash-standalone (issue #23).
-# Roda em todo PR para a main e em todo push na main.
+# Roda em todo PR para a main (e manualmente pela aba Actions).
+# Não usa o evento push: a política de Actions do repo não libera esse evento.
 # O código Go fica na subpasta bitdash-standalone/.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
   workflow_dispatch:
 
