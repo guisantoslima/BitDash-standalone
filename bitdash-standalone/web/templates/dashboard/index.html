@@ -1,8 +1,125 @@
-{{/* Placeholder: o dashboard real é entregue pelo módulo do Sprint 3. */}}
+{{/* Painel da carteira (#36). Gráficos com Chart.js servido de
+     web/static/vendor (sem CDN); o filtro de período troca só #dash-body via
+     HTMX e, sem HTMX, cai num GET normal do formulário. */}}
 {{define "title"}}Painel · BitDash{{end}}
+
+{{define "head"}}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<script src="/static/vendor/chart.umd.min.js" defer></script>
+<script src="/static/js/dashboard.js" defer></script>
+{{end}}
+
 {{define "content"}}
-<h1 class="bd-title">Painel</h1>
-<section class="bd-card">
-  <p class="bd-muted">Cofre aberto. O painel com gráficos está a caminho.</p>
-</section>
+<div class="dash" id="dash">
+  <header class="dash-header">
+    <div>
+      <h1 class="dash-title">Painel</h1>
+      <p class="dash-subtitle" id="dash-period">Resumo da sua carteira de criptoativos</p>
+    </div>
+    <form class="dash-filter" id="dash-filter" action="/dashboard" method="get"
+          hx-get="/dashboard" hx-target="#dash-body" hx-select="#dash-body" hx-swap="outerHTML"
+          hx-push-url="true" hx-trigger="change from:input[name='periodo'], submit">
+      <div class="dash-segmented" role="radiogroup" aria-label="Período">
+        {{range .Periods}}
+        <input type="radio" name="periodo" id="periodo-{{.Key}}" value="{{.Key}}"{{if .Active}} checked{{end}}>
+        <label for="periodo-{{.Key}}">{{.Label}}</label>
+        {{end}}
+      </div>
+      <div class="dash-custom">
+        <label>De <input type="date" name="de" value="{{.Selection.FromStr}}"></label>
+        <label>Até <input type="date" name="ate" value="{{.Selection.ToStr}}"></label>
+        <button type="submit" class="dash-btn dash-btn-primary">Aplicar</button>
+      </div>
+      <noscript><button type="submit" class="dash-btn">Atualizar</button></noscript>
+    </form>
+  </header>
+
+  <div id="dash-body" class="dash-body">
+    {{if .Error}}<div class="dash-alert" role="alert">{{.Error}}</div>{{end}}
+
+    {{if .Empty}}
+    <section class="dash-card dash-empty">
+      <div class="dash-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="48" height="48"><rect x="6" y="26" width="8" height="14" rx="3"/><rect x="20" y="16" width="8" height="24" rx="3"/><rect x="34" y="8" width="8" height="32" rx="3"/></svg>
+      </div>
+      <h2>Seu painel ainda está vazio</h2>
+      <p>Cadastre um ativo e registre a primeira transação para ver os gráficos da carteira.</p>
+      <div class="dash-empty-actions">
+        <a class="dash-btn dash-btn-primary" href="/assets/new">Cadastrar ativo</a>
+        <a class="dash-btn" href="/transactions/new">Registrar transação</a>
+      </div>
+      <p class="dash-hint">Quer só ver como fica? Rode <code>make seed</code> para criar dados de exemplo.</p>
+    </section>
+    {{else if not .Error}}
+    <p class="dash-period-text">{{if .PeriodText}}{{.PeriodText}}{{else}}Todo o período{{end}}{{if .NoTxInPeriod}} · nenhuma transação neste período{{end}}</p>
+
+    <section class="dash-kpis">
+      {{range .Cards}}
+      <article class="dash-card dash-kpi">
+        <h3>{{.Label}}</h3>
+        <p class="dash-kpi-value{{if .Tone}} is-{{.Tone}}{{end}}">{{.Value}}</p>
+        <p class="dash-kpi-hint">{{.Hint}}</p>
+      </article>
+      {{end}}
+    </section>
+
+    <section class="dash-row">
+      <article class="dash-card dash-chart-card">
+        <header><h2>Patrimônio investido</h2><p>Saldo investido acumulado no fim de cada mês</p></header>
+        <div class="dash-canvas"><canvas id="chart-invested" role="img" aria-label="Linha do patrimônio investido acumulado por mês"></canvas></div>
+      </article>
+      <article class="dash-card dash-chart-card">
+        <header><h2>Distribuição da carteira</h2><p>Por ativo, a preço médio</p></header>
+        <div class="dash-donut"><canvas id="chart-allocation" role="img" aria-label="Rosca da distribuição da carteira por ativo"></canvas></div>
+        <ul class="dash-legend">
+          {{range .Allocation}}
+          <li><span class="dash-dot" style="background: {{.Color}}"></span><strong>{{.Symbol}}</strong><span>{{.Share}}</span></li>
+          {{else}}<li class="dash-muted">Nenhum ativo em carteira</li>{{end}}
+        </ul>
+      </article>
+    </section>
+
+    <section class="dash-card dash-chart-card">
+      <header>
+        <h2>Entradas × retiradas</h2><p>Valores por mês</p>
+        <ul class="dash-legend dash-legend-inline">
+          <li><span class="dash-dot" style="background: var(--dash-accent)"></span>Entradas</li>
+          <li><span class="dash-dot" style="background: var(--bd-series-neutral)"></span>Retiradas</li>
+        </ul>
+      </header>
+      <div class="dash-canvas dash-canvas-short"><canvas id="chart-flows" role="img" aria-label="Barras de entradas e retiradas por mês"></canvas></div>
+    </section>
+
+    <section class="dash-card">
+      <header class="dash-table-header"><h2>Por ativo</h2></header>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Ativo</th><th class="num">Quantidade</th><th class="num">Preço médio</th>
+              <th class="num">Total investido</th><th class="num">Total retirado</th><th class="num">Participação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Assets}}
+            <tr>
+              <td><span class="dash-dot" style="background: {{.Color}}"></span><strong>{{.Symbol}}</strong> <span class="dash-muted">{{.Name}}</span></td>
+              <td class="num">{{.Quantity}}</td>
+              <td class="num">{{.AvgPrice}}</td>
+              <td class="num">{{.Invested}}</td>
+              <td class="num">{{.Withdrawn}}</td>
+              <td class="num"><span class="dash-share"><span class="dash-share-bar"><span style="width: {{.SharePct}}%; background: {{.Color}}"></span></span>{{.Share}}</span></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="6" class="dash-muted">Nenhuma transação até a data final.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {{end}}
+
+    <script type="application/json" id="dash-data">{{.Charts}}</script>
+  </div>
+</div>
 {{end}}
