@@ -11,7 +11,6 @@ import (
 type AppConfig struct {
 	Port          string
 	Debug         bool
-	PythonPath    string
 	Locale        string
 	WorkspacePath string // se vazio, usa a pasta padrão do OS
 
@@ -28,7 +27,6 @@ func LoadAppConfig() AppConfig {
 	return AppConfig{
 		Port:          getEnvOrDefault("BITDASH_PORT", "8080"),
 		Debug:         getBoolEnvOrDefault("BITDASH_DEBUG", false),
-		PythonPath:    getEnvOrDefault("BITDASH_PYTHON_PATH", "python3"),
 		Locale:        getEnvOrDefault("BITDASH_LOCALE", "pt-BR"),
 		WorkspacePath: os.Getenv("BITDASH_WORKSPACE_PATH"),
 

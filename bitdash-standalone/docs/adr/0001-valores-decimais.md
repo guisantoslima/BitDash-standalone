@@ -20,10 +20,10 @@ Opção 2 da issue: `TEXT` com o decimal escrito em notação simples
   como string (`"quantity": "0.5"`), sem perda.
 - Entrada aceita ponto ou vírgula decimal (`"1,5"`); telas exibem no padrão
   pt-BR (`1.234,56`) sem arredondar.
-- Python (analytics) deve ler com `decimal.Decimal(valor)`.
+- O cálculo é feito só em Go, sem outro runtime lendo o banco ([ADR 0002](0002-calculo-somente-em-go.md)).
 
 ## Consequências
-- Ordenação e somas devem ser feitas no Go/Python, não com `SUM()` do SQLite
+- Ordenação e somas devem ser feitas no Go, não com `SUM()` do SQLite
   (que converte para float). Hoje `TransactionService.Positions()` faz isso.
 - Teste `0,1 + 0,2 = 0,3 exatamente` em
   `internal/app/repositories/repositories_test.go`.

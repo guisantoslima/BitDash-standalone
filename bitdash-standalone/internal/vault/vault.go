@@ -138,8 +138,8 @@ func (v *Vault) DB() *sql.DB {
 	return v.db
 }
 
-// WorkingDBPath retorna o caminho do banco extraído (ex: para a engine
-// Python), ou "" se bloqueado.
+// WorkingDBPath retorna o caminho do banco extraído (ex: para backup),
+// ou "" se bloqueado.
 func (v *Vault) WorkingDBPath() string {
 	v.mu.Lock()
 	defer v.mu.Unlock()
