@@ -1,0 +1,56 @@
+{{define "title"}}{{if .FirstRun}}Criar senha{{else}}Desbloquear{{end}} · BitDash{{end}}
+{{define "nav"}}<span class="bd-nav"></span>{{end}}
+{{define "content"}}
+<section class="bd-card bd-auth">
+  <div class="bd-auth-icon" aria-hidden="true">🔒</div>
+  {{if .FirstRun}}
+  <h1 class="bd-title">Proteja seus dados</h1>
+  <p class="bd-muted">
+    Crie a senha do cofre. Seus dados ficam num arquivo .zip cifrado com AES-256
+    e só são abertos com esta senha.
+  </p>
+  {{if .HasLegacy}}
+  <p class="bd-alert-info">Encontramos dados de uma versão anterior sem senha. Eles serão importados para o cofre e o arquivo antigo será apagado.</p>
+  {{end}}
+  <p class="bd-alert-warning"><strong>Não há recuperação de senha.</strong> Se você esquecê-la, os dados ficam inacessíveis.</p>
+  {{else}}
+  <h1 class="bd-title">BitDash está bloqueado</h1>
+  <p class="bd-muted">Digite a senha para abrir seus dados.</p>
+  {{if .Recovery}}
+  <p class="bd-alert-info">O app foi fechado sem salvar da última vez. Ao desbloquear, as últimas alterações serão recuperadas.</p>
+  {{end}}
+  {{end}}
+
+  <form method="post" action="{{if .FirstRun}}/setup-password{{else}}/unlock{{end}}"
+        hx-post="{{if .FirstRun}}/setup-password{{else}}/unlock{{end}}"
+        hx-target="#auth-error" hx-swap="innerHTML" hx-disabled-elt="find button"
+        class="bd-form">
+    {{if .FirstRun}}
+    <fieldset class="bd-field bd-fieldset">
+      <legend>Moeda base</legend>
+      <div class="bd-segmented bd-segmented-block" role="radiogroup">
+        {{range $i, $c := .Currencies}}
+        <input type="radio" id="cur-{{$c}}" name="currency" value="{{$c}}" {{if eq $i 0}}checked{{end}}>
+        <label for="cur-{{$c}}">{{$c}}</label>
+        {{end}}
+      </div>
+      <small class="bd-muted">Moeda em que valores e gráficos são exibidos.</small>
+    </fieldset>
+    {{end}}
+    <div class="bd-field">
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" required autofocus
+             {{if .FirstRun}}minlength="{{.MinLen}}" autocomplete="new-password"{{else}}autocomplete="current-password"{{end}}>
+    </div>
+    {{if .FirstRun}}
+    <div class="bd-field">
+      <label for="confirm">Confirme a senha</label>
+      <input id="confirm" name="confirm" type="password" required minlength="{{.MinLen}}" autocomplete="new-password">
+      <small class="bd-muted">Mínimo de {{.MinLen}} caracteres. Uma frase longa é mais segura.</small>
+    </div>
+    {{end}}
+    <div id="auth-error" aria-live="polite">{{if .Error}}<p class="bd-alert-error" role="alert">{{.Error}}</p>{{end}}</div>
+    <button type="submit" class="bd-btn bd-btn-primary bd-btn-block">{{if .FirstRun}}Criar cofre{{else}}Desbloquear{{end}}</button>
+  </form>
+</section>
+{{end}}

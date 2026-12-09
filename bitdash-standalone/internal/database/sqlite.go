@@ -1,4 +1,3 @@
-
 package database
 
 import (
@@ -33,4 +32,3 @@ func Open(dbPath string) (*sql.DB, error) {
 
 	return db, nil
 }
-

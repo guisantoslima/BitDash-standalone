@@ -1,4 +1,3 @@
-
 package web
 
 import (
@@ -53,4 +52,3 @@ func (sw *statusWriter) WriteHeader(code int) {
 	sw.status = code
 	sw.ResponseWriter.WriteHeader(code)
 }
-

@@ -1,4 +1,3 @@
-
 package domain
 
 import "errors"
@@ -19,9 +18,9 @@ var (
 	ErrInvalidQuantity         = errors.New("quantidade deve ser maior que zero")
 	ErrTransactionCanceled     = errors.New("movimentação já está cancelada")
 
-	ErrWorkspaceInvalid     = errors.New("workspace inválido ou inacessível")
-	ErrWorkspaceNotFound    = errors.New("workspace não encontrado no caminho informado")
-	ErrWorkspaceNoWritable  = errors.New("workspace sem permissão de escrita")
+	ErrWorkspaceInvalid      = errors.New("workspace inválido ou inacessível")
+	ErrWorkspaceNotFound     = errors.New("workspace não encontrado no caminho informado")
+	ErrWorkspaceNoWritable   = errors.New("workspace sem permissão de escrita")
 	ErrWorkspaceIncompatible = errors.New("pasta existe mas não é compatível com a estrutura do BitDash")
 
 	ErrPythonNotFound  = errors.New("interpretador Python não encontrado")
@@ -29,4 +28,3 @@ var (
 
 	ErrMigrationFailed = errors.New("falha ao aplicar migrations")
 )
-

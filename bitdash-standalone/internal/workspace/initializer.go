@@ -1,4 +1,3 @@
-
 package workspace
 
 import (
@@ -15,7 +14,7 @@ type WorkspaceConfig struct {
 	DefaultLocale    string `json:"default_locale"`
 	DefaultPort      string `json:"default_port"`
 	CreatedAt        string `json:"created_at"`
-	LastBackupAt      string `json:"last_backup_at,omitempty"`
+	LastBackupAt     string `json:"last_backup_at,omitempty"`
 }
 
 const CurrentWorkspaceVersion = "1.0.0"
@@ -75,4 +74,3 @@ func LoadWorkspaceConfig(path string) (WorkspaceConfig, error) {
 	}
 	return cfg, nil
 }
-
