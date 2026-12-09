@@ -1,4 +1,3 @@
-
 package database
 
 import (
@@ -119,4 +118,3 @@ func versionFromFilename(filename string) string {
 	parts := strings.SplitN(filename, "_", 2)
 	return parts[0]
 }
-

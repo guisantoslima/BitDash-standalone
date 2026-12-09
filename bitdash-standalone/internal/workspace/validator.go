@@ -1,4 +1,3 @@
-
 package workspace
 
 import (
@@ -13,7 +12,8 @@ import (
 type ValidationResult struct {
 	Exists        bool // a pasta existe no filesystem
 	IsWritable    bool // há permissão de escrita
-	HasDB         bool // bitdash.db já existe
+	HasDB         bool // bitdash.db (legado, sem criptografia) já existe
+	HasVault      bool // bitdash.vault.zip já existe
 	HasConfig     bool // bitdash.config.json já existe
 	IsEmptyFolder bool // pasta existe mas está vazia (candidata a inicialização)
 }
@@ -21,13 +21,13 @@ type ValidationResult struct {
 // IsValidWorkspace indica se a pasta já é um workspace BitDash válido e
 // pronto para uso (banco + config presentes).
 func (r ValidationResult) IsValidWorkspace() bool {
-	return r.Exists && r.HasDB && r.HasConfig
+	return r.Exists && (r.HasDB || r.HasVault) && r.HasConfig
 }
 
 // IsIncompatible indica se a pasta existe, tem conteúdo, mas não é uma
 // estrutura BitDash reconhecível (Blueprint 8.C: "Pasta não compatível").
 func (r ValidationResult) IsIncompatible() bool {
-	return r.Exists && !r.IsEmptyFolder && !r.HasDB && !r.HasConfig
+	return r.Exists && !r.IsEmptyFolder && !r.HasDB && !r.HasVault && !r.HasConfig
 }
 
 // ValidateWorkspace inspeciona o caminho informado e retorna um
@@ -63,6 +63,9 @@ func ValidateWorkspace(path string) (ValidationResult, error) {
 	if _, err := os.Stat(DBPath(path)); err == nil {
 		result.HasDB = true
 	}
+	if _, err := os.Stat(VaultPath(path)); err == nil {
+		result.HasVault = true
+	}
 	if _, err := os.Stat(ConfigPath(path)); err == nil {
 		result.HasConfig = true
 	}
@@ -75,4 +78,3 @@ func ValidateWorkspace(path string) (ValidationResult, error) {
 
 	return result, nil
 }
-

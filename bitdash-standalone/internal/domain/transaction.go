@@ -1,4 +1,3 @@
-
 package domain
 
 import "time"
@@ -61,4 +60,3 @@ func (t *Transaction) CalculateTotalValue() {
 		t.TotalValue = &v
 	}
 }
-

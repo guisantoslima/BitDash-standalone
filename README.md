@@ -34,44 +34,47 @@
 ---
  
 ## 🚀 Início rápido
- 
-### 1. Primeira execução
- 
-Na primeira execução, o app verifica se já existe configuração local. Se não existir, ele oferece duas opções:
- 
-```text
-[1] Usar pasta padrão do BitDash
-[2] Escolher pasta manualmente
-```
- 
-### 2. Inicialização da estrutura
- 
-Com a pasta definida, o app cria automaticamente:
- 
+
+### Como rodar
+
+Pré-requisitos: **Go 1.22+**. Python 3.11+ é opcional (motor analítico, ainda em construção).
+
 ```bash
-# Estrutura criada na primeira execução
-BitDashData/
-├─ bitdash.db
-└─ bitdash.config.json
+cd bitdash-standalone
+make dev            # ou: go run ./cmd/bitdash
+make package        # gera bin/bitdash (no Windows: go build -o bin/bitdash.exe ./cmd/bitdash)
 ```
- 
-### 3. Apontando para uma pasta manual
- 
-Se você escolher uma pasta manualmente, o app trata três cenários:
- 
-| Cenário | Estado da pasta | Comportamento do app |
-| --- | --- | --- |
-| **A** | Pasta vazia | Cria a estrutura padrão BitDash nela |
-| **B** | Já contém estrutura BitDash válida | Abre em contexto com o local escolhido |
-| **C** | Existe mas não está no padrão | Informa que está fora do padrão e oferece inicializar ali ou cancelar |
- 
+
+O app sobe em `http://127.0.0.1:8080` (só na sua máquina) e abre o navegador. Templates, CSS e HTMX vão embutidos no executável: ele roda de qualquer pasta e sem internet.
+
+### Primeira execução: senha do cofre e moeda base
+
+1. O app cria a pasta `BitDashData/` (padrão: `%USERPROFILE%\BitDashData` no Windows, `~/BitDashData` no Linux/macOS; troque com `BITDASH_WORKSPACE_PATH`).
+2. A tela **Proteja seus dados** pede a **moeda base** (BRL, USD ou EUR) e uma **senha** (mínimo 8 caracteres).
+3. Os dados passam a viver em `bitdash.vault.zip`, cifrado com **AES-256** (padrão WinZip AE-2, abre no 7-Zip com a mesma senha).
+
+> ⚠️ Não existe recuperação de senha. Esqueceu a senha, perdeu o acesso aos dados.
+
+### Cofre de dados
+
+| Momento | O que acontece |
+| --- | --- |
+| Abrir o app | Servidor sobe **sem** dados; tudo redireciona para `/unlock` |
+| Digitar a senha | O banco é decifrado para `temp/` e aberto; migrations aplicadas |
+| Usando | Alterações regravadas no cofre a cada minuto (`BITDASH_AUTOSAVE_MINUTES`) |
+| Botão **Bloquear**, 15 min parado ou fechar o app (Ctrl+C / fechar a janela) | Cofre regravado e o banco em claro apagado |
+| Queda (luz, kill) | Na próxima abertura, após a senha, as últimas alterações são recuperadas |
+
+5 senhas erradas seguidas exigem 30 s de espera. A senha nunca vai para disco nem para o log.
+
 ---
  
 ## 🏗️ Estrutura do workspace
  
 ```text
 📦 BitDashData/
-├─ 📄 bitdash.db                 # banco SQLite principal
+├─ 📄 bitdash.vault.zip          # cofre: banco SQLite cifrado (AES-256)
+├─ 📄 bitdash.vault.zip.bak      # versão anterior do cofre
 ├─ 📄 bitdash.config.json        # configurações do app
 ├─ 📁 backups/
 │  ├─ backup-YYYY-MM-DD.json
@@ -81,10 +84,10 @@ Se você escolher uma pasta manualmente, o app trata três cenários:
 │  └─ dashboard-YYYY-MM-DD.json
 ├─ 📁 logs/
 │  └─ bitdash.log
-└─ 📁 temp/
+└─ 📁 temp/                      # banco em claro só enquanto desbloqueado
 ```
  
-> Armazenado por padrão em `C:\BitDashData` (Windows) ou `~/BitDashData` (Unix-like), com possibilidade de backup/export/import em JSON/CSV.
+> Armazenado por padrão em `%USERPROFILE%\BitDashData` (Windows) ou `~/BitDashData` (Unix-like), com possibilidade de backup/export/import em JSON/CSV.
  
 ---
  
@@ -148,11 +151,12 @@ flowchart TD
 ### Versão 1 — MVP
  
 - [x] Rodar o app localmente
-- [x] Cadastrar lançamentos e retiradas
 - [x] Salvar tudo na própria máquina
 - [x] Pasta estruturada padrão do BitDash
-- [x] Visualizar um dashboard com indicadores e gráficos
-- [x] Fazer backup/restauração dos dados de forma simples
+- [x] Dados protegidos por senha (cofre .zip AES-256)
+- [ ] Cadastrar ativos, lançamentos e retiradas
+- [ ] Visualizar um dashboard com indicadores e gráficos
+- [ ] Fazer backup/restauração dos dados de forma simples
 ---
  
 ## 📜 Changelog
@@ -161,17 +165,17 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
  
 ```text
 ## [Unreleased]
- 
-## [1.0.0] - 2026-06-27
 ### Added
-- Motor de persistência standalone em SQLite.
-- Estrutura padrão de workspace (BitDashData/).
-- Fluxos de primeira execução (pasta padrão ou manual) com tratamento dos cenários A/B/C.
-- Arquitetura dual runtime: Go (host) + Python (analytics engine).
-- Funcionalidades V1-MVP: cadastro de lançamentos/retiradas, dashboard, backup/restauração.
+- Cofre de dados: banco SQLite dentro de .zip AES-256 com senha, tela de criação/desbloqueio, bloqueio manual, por inatividade e ao fechar, recuperação após queda.
+- Escolha da moeda base (BRL/USD/EUR) na primeira abertura.
+- Templates, CSS e HTMX embutidos no executável (roda offline e de qualquer pasta).
+- Estrutura padrão de workspace (BitDashData/) e migrations automáticas.
+### Fixed
+- Layout base renderizava sem `<head>` (HTMX nunca carregava).
+### Planned
+- Cadastro de ativos e transações, dashboard com gráficos, backup/restauração, motor Python.
 ```
  
-Veja o histórico completo em [`CHANGELOG.md`](CHANGELOG.md).
  
 ---
  

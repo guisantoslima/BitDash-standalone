@@ -1,4 +1,3 @@
-
 package workspace
 
 import (
@@ -10,7 +9,8 @@ import (
 // Estrutura padrão do workspace BitDashData, conforme README seção 7 e
 // Blueprint seção 6.2.
 const (
-	DBFileName     = "bitdash.db"
+	DBFileName     = "bitdash.db" // legado: banco sem criptografia (importado para o cofre)
+	VaultFileName  = "bitdash.vault.zip"
 	ConfigFileName = "bitdash.config.json"
 	BackupsDir     = "backups"
 	ExportsDir     = "exports"
@@ -47,6 +47,11 @@ func DBPath(workspacePath string) string {
 	return filepath.Join(workspacePath, DBFileName)
 }
 
+// VaultPath retorna o caminho do cofre cifrado (.zip AES-256) com o banco.
+func VaultPath(workspacePath string) string {
+	return filepath.Join(workspacePath, VaultFileName)
+}
+
 // ConfigPath retorna o caminho completo do bitdash.config.json.
 func ConfigPath(workspacePath string) string {
 	return filepath.Join(workspacePath, ConfigFileName)
@@ -71,4 +76,3 @@ func LogsPath(workspacePath string) string {
 func TempPath(workspacePath string) string {
 	return filepath.Join(workspacePath, TempDir)
 }
-

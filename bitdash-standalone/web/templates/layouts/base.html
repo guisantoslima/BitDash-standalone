@@ -1,20 +1,31 @@
-
-<!DOCTYPE html>
+{{define "base"}}<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>BitDash-standalone</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/1.9.10/htmx.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{block "title" .}}BitDash{{end}}</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <script src="/static/js/htmx.min.js" defer></script>
+  {{block "head" .}}{{end}}
 </head>
 <body>
-  {{define "base"}}
-  <header>
-    <h1>BitDash-standalone</h1>
+  <header class="bd-topbar">
+    <a class="bd-brand" href="/"><span class="bd-brand-mark" aria-hidden="true">₿</span>BitDash</a>
+    {{block "nav" .}}
+    <nav class="bd-nav" aria-label="Principal">
+      <a href="/dashboard">Painel</a>
+    </nav>
+    <form method="post" action="/lock" class="bd-lock">
+      <button type="submit" class="bd-btn bd-btn-secondary bd-btn-sm" title="Grava os dados no cofre e fecha o acesso">
+        <span aria-hidden="true">🔒</span> Bloquear
+      </button>
+    </form>
+    {{end}}
   </header>
-  <main>
+  <main class="bd-container">
     {{template "content" .}}
   </main>
-  {{end}}
 </body>
 </html>
-
+{{end}}
