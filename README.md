@@ -40,7 +40,16 @@
 
 ## 🖼️ Telas do app
 
-O visual segue o estilo Apple. O tema pode ser **Claro**, **Escuro** ou **Sistema** (acompanha o sistema operacional, que é o padrão).
+O visual segue o estilo Apple, com tema claro e escuro.
+
+### Seletor de tema
+
+<p align="center"><img src="docs/images/v0/seletor-tema.png" alt="Seletor de tema com os ícones sol, lua e meio círculo" width="300"></p>
+
+- Fica no canto direito do cabeçalho de todas as páginas, inclusive nas telas de desbloqueio e de criação do cofre.
+- Três opções: ☀️ **Claro**, 🌙 **Escuro** e ◐ **Seguir o sistema** (padrão).
+- A troca acontece na hora, sem recarregar, e os gráficos do painel mudam de cor junto.
+- A escolha fica salva no cofre (`app_settings.theme`: `light`, `dark` ou `system`) e no navegador (`localStorage`, chave `bitdash.theme`). O navegador é lido antes de a página aparecer, para não piscar o tema errado. Na tela de desbloqueio vale o que está no navegador; depois de desbloquear, a escolha vai para o cofre. Em outro navegador ou porta, o valor do cofre é restaurado.
 
 ### Painel (tema claro)
 
@@ -269,7 +278,7 @@ flowchart TD
 
 **🎨 Interface e distribuição**
 - [x] Visual estilo Apple com tema claro e escuro
-- [x] Seletor de tema com três opções: **Claro**, **Escuro** e **Sistema** (segue o sistema operacional, padrão) ([#47](https://github.com/guisantoslima/BitDash-standalone/issues/47))
+- [x] Seletor de tema no cabeçalho: **Claro**, **Escuro** e **Seguir o sistema** (padrão), salvo no cofre e no navegador ([#47](https://github.com/guisantoslima/BitDash-standalone/issues/47))
 - [x] Dados de exemplo via `bitdash.exe --seed` ou `make seed`
 - [x] Build de executável único para Windows a partir do repositório (`bitdash-v0.exe`)
 
@@ -304,7 +313,7 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - Transações de entrada e retirada com filtros, cancelamento e bloqueio de saldo negativo.
 - Valores decimais exatos e formatação pt-BR.
 - Painel com 4 KPIs, 3 gráficos (Chart.js offline), tabela por ativo e filtro de período.
-- Visual estilo Apple com tema claro/escuro e seletor de tema (Claro, Escuro ou Sistema).
+- Visual estilo Apple com tema claro/escuro e seletor de tema (Claro, Escuro ou Seguir o sistema).
 - Dados de exemplo (--seed / make seed) e build Windows a partir do repositório (bitdash-v0.exe).
 - Templates, CSS, HTMX e Chart.js embutidos no executável (roda offline e de qualquer pasta).
 ### Fixed
