@@ -1,0 +1,9 @@
+{{define "title"}}Algo deu errado · BitDash{{end}}
+{{define "content"}}
+<div class="bd-card" style="max-width:520px;margin:0 auto;text-align:center">
+  <h1 style="font-size:24px;margin:0 0 8px">Algo deu errado</h1>
+  <p class="bd-muted">{{.Error}}</p>
+  <a class="bd-btn bd-btn-secondary" href="javascript:history.back()">Voltar</a>
+</div>
+{{end}}
+{{define "error-box"}}<div class="bd-alert-error" role="alert">{{.Error}}</div>{{end}}
