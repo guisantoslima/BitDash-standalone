@@ -2,7 +2,6 @@
  
 <p align="center">
   <img src="https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go&logoColor=white" alt="Go 1.22+">
-  <img src="https://img.shields.io/badge/Python-v1%20(opcional)-3776AB?logo=python&logoColor=white" alt="Python (v1, opcional)">
   <img src="https://img.shields.io/badge/SQLite-Local%20DB-003B57?logo=sqlite&logoColor=white" alt="SQLite Local DB">
   <img src="https://img.shields.io/badge/Local--First-100%25%20Offline-2EA44F" alt="Local-First 100% Offline">
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT">
@@ -86,7 +85,7 @@ Na primeira abertura você escolhe a moeda base (nenhuma vem marcada) e cria a s
 
 O executável é gerado a partir deste repositório: não distribuímos binário pronto. Assim você sabe exatamente qual código está rodando.
 
-Pré-requisitos: **Go 1.22+**. Python não é necessário na v0 (os cálculos do painel são feitos em Go).
+Pré-requisitos: **Go 1.22+**. Nada mais: o app é um executável único, sem outro runtime.
 
 ### Rodar em modo desenvolvimento
 
@@ -207,55 +206,41 @@ Todos os seus dados estão num único arquivo, o `bitdash.vault.zip`. Para levá
  
 ## 📋 Arquitetura
  
-BitDash adota uma arquitetura **dual runtime**: Go como host da aplicação e Python como motor analítico, com SQLite como armazenamento local oficial.
+BitDash é um **executável único em Go**: servidor local, interface, regras de negócio e todos os cálculos do painel (com decimais exatos) num só binário, com SQLite dentro de um cofre cifrado como armazenamento. Não há outro runtime para instalar ([ADR 0002](bitdash-standalone/docs/adr/0002-calculo-somente-em-go.md)).
 
-> ℹ️ **Na v0, todos os cálculos do painel são feitos em Go** (`internal/dashboard`, com decimais exatos). O motor Python é o card [#37](https://github.com/guisantoslima/BitDash-standalone/issues/37) da v1; o diagrama abaixo mostra a arquitetura-alvo.
- 
 ```mermaid
 flowchart TD
     U[Usuário] -->|Acessa via browser| L1
- 
-    subgraph L1["Camada 1 — BitDash Web Host (Go)"]
+
+    subgraph L1["Camada 1 — BitDash (Go)"]
         direction TB
-        G1[Servidor local :8080]
+        G1[Servidor local 127.0.0.1:8080]
         G2[CRUD de ativos e transações]
-        G3[Gestão do workspace]
-        G4[Dispara relatórios]
+        G3[Painel: preço médio, agregações mensais, consolidação por ativo]
+        G4[Cofre, workspace e backups]
     end
- 
-    subgraph L2["Camada 2 — BitDash Analytics Engine (Python)"]
-        direction TB
-        P1[Cálculo de preço médio]
-        P2[Agregações mensais]
-        P3[Consolidação por ativo]
-        P4[Relatórios CSV/Excel/PDF]
-    end
- 
-    subgraph L3["Camada 3 — Storage"]
+
+    subgraph L2["Camada 2 — Storage"]
         direction TB
         S1[(SQLite)]
         S2[BitDashData/]
     end
- 
-    L1 -->|Chama para cálculos pesados| L2
-    L1 -->|Lê/escreve| L3
-    L2 -->|Lê/escreve| L3
+
+    L1 -->|Lê/escreve| L2
 ```
- 
+
 ### 📌 Papéis e responsabilidades
- 
-| Componente | Responsabilidades | Exemplos de endpoints/funções |
+
+| Componente | Responsabilidades | Exemplos de endpoints/pacotes |
 | --- | --- | --- |
-| **Go** (host) | Sobe servidor local, renderiza UI, CRUD, gerencia workspace, chama o motor Python | `GET /dashboard`, `POST /transactions`, `POST /workspace/select` |
-| **Python** (analytics) | Cálculo de métricas, consolidação de séries temporais, geração de relatórios | `calculate_dashboard_summary()`, `calculate_average_price_by_asset()` |
+| **Go** (app) | Sobe o servidor local, renderiza a UI, CRUD, cálculo do painel, cofre e workspace | `GET /dashboard`, `POST /transactions`, `internal/dashboard` |
 | **SQLite** (storage) | Fonte oficial de persistência local, dentro do cofre cifrado | `bitdash.vault.zip` |
- 
-### 🏷️ Stack-alvo
- 
+
+### 🏷️ Stack
+
 | Camada | Tecnologia | Papel |
 | --- | --- | --- |
-| Aplicação principal | **Go** | Servidor local, CRUD, UI via browser, gestão do workspace |
-| Motor analítico | **Python** | Analytics, consolidação, cálculo de indicadores, relatórios/exportações |
+| Aplicação | **Go** | Servidor local, CRUD, UI via browser, cálculo de indicadores, gestão do workspace |
 | Persistência | **SQLite** | Armazenamento local oficial |
 | Interface | **Browser local** | Interface do usuário |
 | Workspace | **BitDashData/** | Diretório padrão do app |
@@ -305,7 +290,6 @@ Todo PR para a `main` roda o workflow [`.github/workflows/ci.yml`](.github/workf
 | --- | --- |
 | `go` | `gofmt -l`, `go vet ./...` e `go test ./...` |
 | `build` | Compila para `linux/amd64` e `windows/amd64` (sem CGO). O `bitdash.exe` fica anexado ao run por 14 dias, para conferir o PR |
-| `python` | Roda `pytest` em `analytics/` quando existir a pasta `tests/` (hoje é pulado) |
 
 Antes de abrir um PR, rode os mesmos passos na sua máquina:
 
@@ -323,11 +307,8 @@ A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. De
 
 | Item | Card |
 | --- | --- |
-| CI no GitHub Actions (build, testes, gofmt) | [#23](https://github.com/guisantoslima/BitDash-standalone/issues/23) |
 | Trocar a senha do cofre | [#28](https://github.com/guisantoslima/BitDash-standalone/issues/28) |
-| Motor analítico em Python | [#37](https://github.com/guisantoslima/BitDash-standalone/issues/37) |
 | Backup e restauração dos dados | [#38](https://github.com/guisantoslima/BitDash-standalone/issues/38) |
-| Onboarding da primeira execução | [#40](https://github.com/guisantoslima/BitDash-standalone/issues/40) |
 
 ---
 
@@ -354,8 +335,11 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 ## [Unreleased]
 ### Added
 - CI no GitHub Actions: gofmt, go vet, go test e build Linux/Windows em todo PR (#23); `make check` e `make fmt`.
+- ADR 0002: cálculo do painel só em Go.
+### Removed
+- Motor analítico em Python (pasta analytics/, BITDASH_PYTHON_PATH e job python do CI); o app fica 100% em Go (#58, substitui o #37).
 ### Planned
-- Itens do milestone v1: troca de senha, motor Python, backup/restauração, onboarding.
+- Itens do milestone v1: troca de senha, backup/restauração.
 ```
 
 ---
@@ -365,7 +349,6 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 | Ferramenta | Uso | Link |
 | --- | --- | --- |
 | Go | Aplicação principal, servidor local, CRUD | https://go.dev |
-| Python | Motor analítico (planejado para a v1) | https://python.org |
 | HTMX | Interações da UI sem framework JS | https://htmx.org |
 | Chart.js | Gráficos do painel (embutido, offline) | https://www.chartjs.org |
 | SQLite | Persistência local oficial | https://sqlite.org |

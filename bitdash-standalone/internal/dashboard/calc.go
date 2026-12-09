@@ -1,8 +1,7 @@
 // Package dashboard implementa o painel da carteira (épico #34).
 //
-// No v0 o cálculo é feito em Go (#35), com o mesmo formato de saída do
-// analytics/scripts/calc_dashboard.py, para o motor Python poder assumir na
-// v1 (#37) sem mudar a tela. Valores usam shopspring/decimal, nunca float.
+// O cálculo é feito só em Go (#35, ADR 0002), sem dependência externa.
+// Valores usam shopspring/decimal, nunca float.
 package dashboard
 
 import (
@@ -39,7 +38,7 @@ type Asset struct {
 	Name   string
 }
 
-// Num serializa um decimal como número JSON (sem aspas), como o Python faz.
+// Num serializa um decimal como número JSON (sem aspas), sem passar por float.
 type Num struct{ decimal.Decimal }
 
 // MarshalJSON implementa json.Marshaler.

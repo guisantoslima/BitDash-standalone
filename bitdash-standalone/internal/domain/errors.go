@@ -25,8 +25,5 @@ var (
 	ErrWorkspaceNoWritable   = errors.New("workspace sem permissão de escrita")
 	ErrWorkspaceIncompatible = errors.New("pasta existe mas não é compatível com a estrutura do BitDash")
 
-	ErrPythonNotFound  = errors.New("interpretador Python não encontrado")
-	ErrAnalyticsFailed = errors.New("falha ao executar engine analítica")
-
 	ErrMigrationFailed = errors.New("falha ao aplicar migrations")
 )

@@ -15,8 +15,8 @@ import (
 // usarem este logger em sprints futuros):
 //
 //	inicialização da aplicação, criação/validação do workspace, aplicação
-//	de migrations, erros de acesso ao banco, erros na execução da engine
-//	Python, exportações e backups, cancelamento de movimentações.
+//	de migrations, erros de acesso ao banco, exportações e backups,
+//	cancelamento de movimentações.
 func New(workspaceLogsDir string, debug bool) (*slog.Logger, error) {
 	if err := os.MkdirAll(workspaceLogsDir, 0o755); err != nil {
 		return nil, err

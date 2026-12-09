@@ -15,10 +15,6 @@ BitDashData/
 
 # Ambiente
 .env
-analytics/.venv/
-bitdash-standalone/analytics/.venv/
-__pycache__/
-*.pyc
 
 # Editores / SO
 .vscode/
