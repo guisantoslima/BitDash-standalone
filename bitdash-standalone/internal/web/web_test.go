@@ -279,3 +279,57 @@ func TestBaseCurrencyChosenOnSetup(t *testing.T) {
 		t.Fatalf("após reabrir, moeda = %s", got)
 	}
 }
+
+func TestThemeSetting(t *testing.T) {
+	hs := newHarness(t)
+
+	// Bloqueado: a API não responde (o tema vale só pelo localStorage).
+	if rec := hs.do("GET", "/api/settings/theme", nil, false); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("bloqueado: %d", rec.Code)
+	}
+	// Tela de desbloqueio também tem o seletor e o script anti-flash.
+	page := hs.do("GET", "/setup-password", nil, false).Body.String()
+	for _, want := range []string{`data-theme-choice="light"`, `data-theme-choice="dark"`, `data-theme-choice="system"`, `aria-label="Tema"`, "bitdash.theme", "/static/js/theme.js"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("tela de criação sem %q", want)
+		}
+	}
+
+	hs.setup()
+	get := func() string {
+		rec := hs.do("GET", "/api/settings/theme", nil, false)
+		if rec.Code != 200 {
+			t.Fatalf("GET tema: %d", rec.Code)
+		}
+		return rec.Body.String()
+	}
+	if got := get(); !strings.Contains(got, `"theme":"system"`) {
+		t.Fatalf("padrão = %s, quer system", got)
+	}
+	if rec := hs.do("POST", "/api/settings/theme", url.Values{"theme": {"dark"}}, false); rec.Code != http.StatusNoContent {
+		t.Fatalf("POST dark: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := hs.do("POST", "/api/settings/theme", url.Values{"theme": {"roxo"}}, false); rec.Code != http.StatusBadRequest {
+		t.Fatalf("tema inválido aceito: %d", rec.Code)
+	}
+	// Persistido no cofre: sobrevive a fechar e reabrir.
+	hs.do("POST", "/lock", nil, false)
+	hs.do("POST", "/unlock", url.Values{"password": {pw}}, false)
+	if got := get(); !strings.Contains(got, `"theme":"dark"`) {
+		t.Fatalf("após reabrir = %s, quer dark", got)
+	}
+	// Valor inválido gravado direto no banco cai em "system".
+	if _, err := hs.v.DB().Exec(`UPDATE app_settings SET value = 'xyz' WHERE key = 'theme'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := Theme(hs.v.DB()); got != ThemeSystem {
+		t.Fatalf("inválido = %s, quer system", got)
+	}
+}
+
+func TestThemeStatic(t *testing.T) {
+	hs := newHarness(t)
+	if rec := hs.do("GET", "/static/js/theme.js", nil, false); rec.Code != 200 || !strings.Contains(rec.Body.String(), "bd:themechange") {
+		t.Fatalf("theme.js: %d", rec.Code)
+	}
+}

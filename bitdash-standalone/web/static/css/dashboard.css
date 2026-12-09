@@ -10,15 +10,16 @@
   --bd-series-5: #008a17; /* verde */
   --bd-series-6: #6a4ce2; /* violeta */
   --bd-series-7: #ec4647; /* vermelho */
-  --bd-series-neutral: #aeaeb2;
+  --bd-series-neutral: #8e8e93; /* systemGray: 3,3:1 sobre o card */
   --dash-bg: var(--bd-bg, #f5f5f7);
   --dash-surface: var(--bd-surface, #ffffff);
   --dash-surface-2: var(--bd-surface-2, #f2f2f7);
   --dash-text: var(--bd-text, #1d1d1f);
   --dash-text-2: var(--bd-text-2, #6e6e73);
   --dash-sep: var(--bd-separator, rgba(60, 60, 67, 0.14));
-  --dash-accent: var(--bd-accent, #007aff);
-  --dash-red: var(--bd-red, #ff3b30);
+  --dash-accent: var(--bd-accent, #0066cc);
+  --dash-accent-fill: var(--bd-accent-fill, #0066cc);
+  --dash-red: var(--bd-red, #d70015);
   --dash-radius: var(--bd-radius, 12px);
   --dash-radius-lg: 18px;
   --dash-shadow: var(--bd-shadow, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04));
@@ -26,8 +27,7 @@
   color: var(--dash-text);
   -webkit-font-smoothing: antialiased;
 }
-@media (prefers-color-scheme: dark) {
-  .dash {
+:root[data-theme="dark"] .dash {
     --bd-series-1: #e76624;
     --bd-series-2: #00a888;
     --bd-series-3: #d28e05;
@@ -35,17 +35,17 @@
     --bd-series-5: #0aac23;
     --bd-series-6: #9887ef;
     --bd-series-7: #eb6263;
-    --bd-series-neutral: #636366;
+    --bd-series-neutral: #7c7c80; /* 4,1:1 sobre o card */
     --dash-bg: var(--bd-bg, #000000);
     --dash-surface: var(--bd-surface, #1c1c1e);
     --dash-surface-2: var(--bd-surface-2, #2c2c2e);
     --dash-text: var(--bd-text, #f5f5f7);
     --dash-text-2: var(--bd-text-2, #98989d);
     --dash-sep: var(--bd-separator, rgba(84, 84, 88, 0.6));
-    --dash-accent: var(--bd-accent, #0a84ff);
-    --dash-red: var(--bd-red, #ff453a);
+    --dash-accent: var(--bd-accent, #409cff);
+    --dash-accent-fill: var(--bd-accent-fill, #0071e3);
+    --dash-red: var(--bd-red, #ff6961);
     --dash-shadow: var(--bd-shadow, none);
-  }
 }
 .dash *, .dash *::before, .dash *::after { box-sizing: border-box; }
 
@@ -63,7 +63,7 @@
 .dash-filter:has(#periodo-personalizado:checked) .dash-custom { display: flex; }
 .dash-custom input { font: inherit; color: var(--dash-text); background: var(--dash-surface); border: 1px solid var(--dash-sep); border-radius: 8px; padding: 5px 8px; margin-left: 4px; }
 .dash-btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 980px; border: 0; cursor: pointer; text-decoration: none; color: var(--dash-accent); background: var(--dash-surface-2); }
-.dash-btn-primary { background: var(--dash-accent); color: #fff; }
+.dash-btn-primary { background: var(--dash-accent-fill); color: #fff; }
 .dash-btn:hover { filter: brightness(1.05); }
 /* Resposta imediata no toque/clique (pointer-down), não só ao soltar. */
 .dash-btn:active, .dash-segmented label:active { transform: scale(0.97); transition: transform 100ms ease-out; }
