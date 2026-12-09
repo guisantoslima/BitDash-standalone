@@ -32,7 +32,7 @@
 - **Portabilidade**: a pasta `BitDashData/` pode ser copiada, movida ou versionada como um único pacote.
 - **Resiliência**: tudo fica num único arquivo cifrado; backup e restauração simples estão no roadmap da v1.
 
-> 📦 **Versão atual: v0 (demo visual).** Cofre com senha, cadastro de ativos e transações e painel com indicadores e gráficos, num executável único para Windows.
+> 📦 **Versão atual: v0 (demo visual).** Cofre com senha, cadastro de ativos e transações e painel com indicadores e gráficos, num executável único gerado a partir do código.
 
 ---
 
@@ -62,30 +62,34 @@ O visual segue o estilo Apple e acompanha o tema claro/escuro do sistema operaci
  
 ## 🚀 Início rápido
 
-### Opção 1: executável pronto (Windows)
-
-1. Baixe o `bitdash-v0.exe` e dê dois cliques. O app abre o navegador em `http://127.0.0.1:8080` (só na sua máquina, sem internet).
-2. O executável não é assinado: o Windows SmartScreen pode avisar. Clique em **Mais informações → Executar assim mesmo**.
-
-### Opção 2: a partir do código
+O executável é gerado a partir deste repositório: não distribuímos binário pronto. Assim você sabe exatamente qual código está rodando.
 
 Pré-requisitos: **Go 1.22+**. Python não é necessário na v0 (os cálculos do painel são feitos em Go).
 
+### Rodar em modo desenvolvimento
+
 ```bash
-cd bitdash-standalone
+git clone https://github.com/guisantoslima/BitDash-standalone.git
+cd BitDash-standalone/bitdash-standalone
 make dev            # ou: go run ./cmd/bitdash
 make test           # testes Go
-make package        # gera bin/bitdash
 ```
 
-Gerar o `.exe` do Windows a partir de qualquer sistema:
+O app abre o navegador em `http://127.0.0.1:8080` (só na sua máquina, sem internet).
+
+### Gerar o executável
 
 ```bash
 cd bitdash-standalone
+make package        # binário para o seu sistema em bin/bitdash
+
+# .exe do Windows (funciona a partir de qualquer sistema)
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/bitdash-v0.exe ./cmd/bitdash
 ```
 
-Templates, CSS, HTMX e Chart.js vão embutidos no executável: ele roda de qualquer pasta e totalmente offline.
+No PowerShell, defina as variáveis antes: `$env:GOOS="windows"; $env:GOARCH="amd64"; $env:CGO_ENABLED="0"`, e rode o mesmo `go build`.
+
+Templates, CSS, HTMX e Chart.js vão embutidos no executável: ele roda de qualquer pasta e totalmente offline. O `.exe` gerado não é assinado, então o Windows SmartScreen pode avisar na primeira abertura (**Mais informações → Executar assim mesmo**).
 
 ### Primeira execução: moeda base e senha
 
@@ -98,8 +102,8 @@ Templates, CSS, HTMX e Chart.js vão embutidos no executável: ele roda de qualq
 Para ver o painel cheio sem digitar nada, crie dados de exemplo (BTC, ETH, SOL e 30 transações) num cofre vazio:
 
 ```bash
-# Windows (PowerShell)
-$env:BITDASH_VAULT_PASSWORD="suasenha"; .\bitdash-v0.exe --seed
+# Windows (PowerShell), com o .exe gerado acima
+$env:BITDASH_VAULT_PASSWORD="suasenha"; .\bin\bitdash-v0.exe --seed
 
 # A partir do código
 cd bitdash-standalone
@@ -254,7 +258,7 @@ flowchart TD
 **🎨 Interface e distribuição**
 - [x] Visual estilo Apple com tema claro/escuro seguindo o sistema operacional
 - [x] Dados de exemplo via `bitdash.exe --seed` ou `make seed`
-- [x] Executável único para Windows (`bitdash-v0.exe`)
+- [x] Build de executável único para Windows a partir do repositório (`bitdash-v0.exe`)
 
 ---
 
@@ -290,7 +294,7 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - Valores decimais exatos e formatação pt-BR.
 - Painel com 4 KPIs, 3 gráficos (Chart.js offline), tabela por ativo e filtro de período.
 - Visual estilo Apple com tema claro/escuro seguindo o sistema.
-- Dados de exemplo (--seed / make seed) e build Windows (bitdash-v0.exe).
+- Dados de exemplo (--seed / make seed) e build Windows a partir do repositório (bitdash-v0.exe).
 - Templates, CSS, HTMX e Chart.js embutidos no executável (roda offline e de qualquer pasta).
 ### Fixed
 - Layout base renderizava sem `<head>` (HTMX nunca carregava).
