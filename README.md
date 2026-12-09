@@ -29,7 +29,7 @@
 - **Privacidade**: nenhum dado de carteira ou transação sai da sua máquina.
 - **Simplicidade operacional**: sem servidores para manter, sem contas para criar.
 - **Portabilidade**: a pasta `BitDashData/` pode ser copiada, movida ou versionada como um único pacote.
-- **Resiliência**: tudo fica num único arquivo cifrado; backup e restauração simples estão no roadmap da v1.
+- **Resiliência**: tudo fica num único arquivo cifrado, com backup e restauração em **Configurações**.
 
 > 📦 **Versão atual: v0 (demo visual).** Cofre com senha, cadastro de ativos e transações e painel com indicadores e gráficos, num executável único gerado a partir do código.
 
@@ -192,9 +192,8 @@ Todos os seus dados estão num único arquivo, o `bitdash.vault.zip`. Para levá
 ├─ 📄 bitdash.vault.zip.bak      # versão anterior do cofre
 ├─ 📄 bitdash.config.json        # configurações do app
 ├─ 📁 backups/
-│  ├─ backup-YYYY-MM-DD.json
-│  └─ backup-YYYY-MM-DD.db
-├─ 📁 exports/
+│  └─ backup-YYYY-MM-DD.vault.zip  # cópia cifrada do cofre (mesma senha)
+├─ 📁 exports/                    # em claro: sem senha
 │  ├─ transactions-YYYY-MM-DD.csv
 │  └─ dashboard-YYYY-MM-DD.json
 ├─ 📁 logs/
@@ -202,7 +201,7 @@ Todos os seus dados estão num único arquivo, o `bitdash.vault.zip`. Para levá
 └─ 📁 temp/                      # banco em claro só enquanto desbloqueado
 ```
  
-> Armazenado por padrão em `%USERPROFILE%\BitDashData` (Windows) ou `~/BitDashData` (Unix-like), com possibilidade de backup/export/import em JSON/CSV.
+> Armazenado por padrão em `%USERPROFILE%\BitDashData` (Windows) ou `~/BitDashData` (Unix-like), com backup cifrado e exportação em CSV/JSON pela tela **Configurações**.
  
 ---
  
@@ -282,6 +281,15 @@ flowchart TD
 - [x] Dados de exemplo via `bitdash.exe --seed` ou `make seed`
 - [x] Build de executável único para Windows a partir do repositório (`bitdash-v0.exe`)
 
+### v1 — em andamento
+
+**💾 Backup, restauração e exportação** ([#38](https://github.com/guisantoslima/BitDash-standalone/issues/38)), em **Configurações**
+- [x] Backup manual: cópia cifrada do cofre em `backups/backup-AAAA-MM-DD.vault.zip`, com a data do último backup em `bitdash.config.json` (`last_backup_at`)
+- [x] Restaurar a partir de um backup da pasta `backups/`: pede a senha do backup e confirmação, e avisa que os dados atuais serão substituídos (a versão atual fica no `.bak`)
+- [x] Exportar transações em CSV (`exports/transactions-AAAA-MM-DD.csv`): UTF-8 com BOM e separador `;`, abre direto no Excel pt-BR
+- [x] Exportar o painel em JSON (`exports/dashboard-AAAA-MM-DD.json`)
+- [x] Aviso de que as exportações ficam em claro, sem senha
+
 ---
 
 ### Verificação automática (CI)
@@ -312,7 +320,6 @@ A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. De
 | Item | Card |
 | --- | --- |
 | Trocar a senha do cofre | [#28](https://github.com/guisantoslima/BitDash-standalone/issues/28) |
-| Backup e restauração dos dados | [#38](https://github.com/guisantoslima/BitDash-standalone/issues/38) |
 
 ---
 
@@ -340,13 +347,14 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 ### Added
 - CI no GitHub Actions: gofmt, go vet, go test e build Linux/Windows em todo PR (#23); `make check` e `make fmt`.
 - ADR 0002: cálculo do painel só em Go.
+- Tela Configurações: backup cifrado, restauração com senha e confirmação, exportação de transações (CSV para Excel pt-BR) e do painel (JSON) (#38).
 ### Removed
 - Motor analítico em Python (pasta analytics/, BITDASH_PYTHON_PATH e job python do CI); o app fica 100% em Go (#58, substitui o #37).
 ### Security
 - CI sem artefatos de binário; SHA-256 dos binários no resumo do run; actions fixadas por SHA (#54).
 - SECURITY.md com o aviso de que não existe .exe oficial e o canal para reportar binários falsos (#54).
 ### Planned
-- Itens do milestone v1: troca de senha, backup/restauração.
+- Itens do milestone v1: troca de senha.
 ```
 
 ---

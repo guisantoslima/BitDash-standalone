@@ -24,6 +24,7 @@ import (
 	"bitdash-standalone/internal/database"
 	"bitdash-standalone/internal/logging"
 	"bitdash-standalone/internal/seed"
+	"bitdash-standalone/internal/settings"
 	"bitdash-standalone/internal/vault"
 	"bitdash-standalone/internal/web"
 	"bitdash-standalone/internal/workspace"
@@ -102,7 +103,10 @@ func main() {
 		Renderer: renderer,
 		Vault:    v,
 		Static:   webassets.FS,
-	}, cadastros, dashboard.NewHandler(web.DB, renderer, logger).Register)
+	}, cadastros,
+		dashboard.NewHandler(web.DB, renderer, logger).Register,
+		settings.NewHandler(v, workspacePath, web.DB, renderer, logger).Register,
+	)
 
 	addr := fmt.Sprintf("127.0.0.1:%s", cfg.Port)
 	srv := &http.Server{Addr: addr, Handler: router, ReadHeaderTimeout: 10 * time.Second}
