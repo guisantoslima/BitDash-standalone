@@ -74,3 +74,14 @@ func LoadWorkspaceConfig(path string) (WorkspaceConfig, error) {
 	}
 	return cfg, nil
 }
+
+// SetLastBackupAt grava last_backup_at (RFC 3339, UTC) no
+// bitdash.config.json do workspace (#38).
+func SetLastBackupAt(path string, t time.Time) error {
+	cfg, err := LoadWorkspaceConfig(path)
+	if err != nil {
+		return err
+	}
+	cfg.LastBackupAt = t.UTC().Format(time.RFC3339)
+	return writeWorkspaceConfig(path, cfg)
+}

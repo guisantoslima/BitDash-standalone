@@ -1,0 +1,75 @@
+{{define "title"}}Configurações · BitDash{{end}}
+{{define "content"}}
+{{template "ui-styles"}}
+<style>
+  .bd-settings { display: grid; gap: var(--bd-space-4); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+  .bd-settings h2 { font-size: 20px; font-weight: 600; margin: 0 0 6px; letter-spacing: -.01em; }
+  .bd-settings .bd-card > p { margin: 0 0 var(--bd-space-3); }
+  .bd-path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  .bd-settings .bd-form { margin-top: var(--bd-space-3); }
+</style>
+<div class="bd-page-head">
+  <div>
+    <h1>Configurações</h1>
+    <p class="bd-muted">Backup, restauração e exportação dos seus dados.</p>
+  </div>
+</div>
+
+<div class="bd-stack">
+  {{if .Flash}}<div class="bd-alert-info" role="status">{{.Flash}}</div>{{end}}
+  {{if .Error}}<div class="bd-alert-error" role="alert">{{.Error}}</div>{{end}}
+
+  <div class="bd-settings">
+    <section class="bd-card" aria-labelledby="sec-backup">
+      <h2 id="sec-backup">Backup</h2>
+      <p class="bd-muted">Copia o cofre cifrado para a pasta de backups. O backup abre com a senha atual do cofre.</p>
+      <p class="bd-muted">Último backup: <strong>{{if .LastBackup}}{{.LastBackup}}{{else}}nunca{{end}}</strong></p>
+      <p class="bd-path bd-muted">{{.BackupsDir}}</p>
+      <form method="post" action="/settings/backup">
+        <button type="submit" class="bd-btn bd-btn-primary">Fazer backup agora</button>
+      </form>
+    </section>
+
+    <section class="bd-card" aria-labelledby="sec-restore">
+      <h2 id="sec-restore">Restaurar</h2>
+      {{if .Backups}}
+      <div class="bd-alert-warning" role="note">Os dados atuais serão <strong>substituídos</strong> pelos do backup, e a senha do cofre passa a ser a senha do backup. A versão atual fica guardada em <code>bitdash.vault.zip.bak</code>.</div>
+      <form method="post" action="/settings/restore" class="bd-form"
+            onsubmit="return confirm('Substituir todos os dados atuais pelos do backup escolhido?')">
+        <div class="bd-field">
+          <label for="restore-file">Backup</label>
+          <select id="restore-file" name="file" required>
+            {{range .Backups}}<option value="{{.Name}}">{{.Name}} · {{.Modified}} · {{.Size}}</option>{{end}}
+          </select>
+        </div>
+        <div class="bd-field">
+          <label for="restore-password">Senha do backup</label>
+          <input id="restore-password" name="password" type="password" autocomplete="off" required>
+        </div>
+        <label class="bd-toggle">
+          <input type="checkbox" name="confirm" value="1" required>
+          Entendo que os dados atuais serão substituídos
+        </label>
+        <div><button type="submit" class="bd-btn bd-btn-danger">Restaurar backup</button></div>
+      </form>
+      {{else}}
+      <p class="bd-muted">Nenhum backup encontrado. Para restaurar um backup de outra pasta ou máquina, copie o arquivo <code>.vault.zip</code> para a pasta de backups e recarregue esta página.</p>
+      {{end}}
+    </section>
+
+    <section class="bd-card" aria-labelledby="sec-export">
+      <h2 id="sec-export">Exportar</h2>
+      <div class="bd-alert-warning" role="note">Os arquivos exportados <strong>não são protegidos por senha</strong>. Guarde-os em lugar seguro e apague quando não precisar mais.</div>
+      <p class="bd-path bd-muted" style="margin-top:var(--bd-space-3)">{{.ExportsDir}}</p>
+      <div class="bd-row">
+        <form method="post" action="/settings/export/transactions">
+          <button type="submit" class="bd-btn bd-btn-secondary" title="CSV para Excel (separador ponto e vírgula, UTF-8)">Transações (CSV)</button>
+        </form>
+        <form method="post" action="/settings/export/dashboard">
+          <button type="submit" class="bd-btn bd-btn-secondary" title="Painel de todo o período em JSON">Painel (JSON)</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{{end}}
