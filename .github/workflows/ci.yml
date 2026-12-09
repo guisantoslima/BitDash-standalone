@@ -1,0 +1,127 @@
+# CI do BitDash-standalone (issue #23).
+# Roda em todo PR para a main e em todo push na main.
+# O código Go fica na subpasta bitdash-standalone/.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR cancela o run antigo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: bitdash-standalone
+
+jobs:
+  go:
+    name: go
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: bitdash-standalone/go.mod
+          cache-dependency-path: bitdash-standalone/go.sum
+
+      - name: go mod verify
+        run: go mod verify
+
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::Arquivos fora do gofmt (rode 'gofmt -w .' ou 'make fmt'):"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+  build:
+    name: build
+    needs: go
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: bitdash-standalone/go.mod
+          cache-dependency-path: bitdash-standalone/go.sum
+
+      - name: build linux/amd64
+        env:
+          GOOS: linux
+          GOARCH: amd64
+        run: go build -trimpath -ldflags "-s -w" -o dist/linux-amd64/bitdash ./cmd/bitdash
+
+      - name: build windows/amd64
+        env:
+          GOOS: windows
+          GOARCH: amd64
+        run: go build -trimpath -ldflags "-s -w" -o dist/windows-amd64/bitdash.exe ./cmd/bitdash
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bitdash-windows-amd64
+          path: bitdash-standalone/dist/windows-amd64/bitdash.exe
+          retention-days: 14
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bitdash-linux-amd64
+          path: bitdash-standalone/dist/linux-amd64/bitdash
+          retention-days: 14
+          if-no-files-found: error
+
+  python:
+    name: python
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: bitdash-standalone/analytics
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: procurar testes
+        id: detect
+        run: |
+          if [ -d tests ]; then
+            echo "has_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_tests=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::analytics/tests ainda não existe; pytest pulado."
+          fi
+
+      - uses: actions/setup-python@v7
+        if: steps.detect.outputs.has_tests == 'true'
+        with:
+          python-version: "3.11"
+
+      - name: pytest
+        if: steps.detect.outputs.has_tests == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pytest
