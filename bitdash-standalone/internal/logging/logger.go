@@ -1,4 +1,3 @@
-
 package logging
 
 import (
@@ -14,9 +13,10 @@ import (
 //
 // Eventos recomendados para logging (a serem emitidos pelos módulos que
 // usarem este logger em sprints futuros):
-//   inicialização da aplicação, criação/validação do workspace, aplicação
-//   de migrations, erros de acesso ao banco, erros na execução da engine
-//   Python, exportações e backups, cancelamento de movimentações.
+//
+//	inicialização da aplicação, criação/validação do workspace, aplicação
+//	de migrations, erros de acesso ao banco, erros na execução da engine
+//	Python, exportações e backups, cancelamento de movimentações.
 func New(workspaceLogsDir string, debug bool) (*slog.Logger, error) {
 	if err := os.MkdirAll(workspaceLogsDir, 0o755); err != nil {
 		return nil, err
@@ -44,4 +44,3 @@ func New(workspaceLogsDir string, debug bool) (*slog.Logger, error) {
 
 	return slog.New(handler), nil
 }
-

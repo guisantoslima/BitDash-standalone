@@ -1,4 +1,3 @@
-
 package config
 
 import (
@@ -68,4 +67,3 @@ func SaveRuntimeConfig(cfg RuntimeConfig) error {
 
 	return os.WriteFile(path, data, 0o644)
 }
-

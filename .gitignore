@@ -1,0 +1,26 @@
+# Binários
+*.exe
+bitdash-standalone/bin/
+bitdash-standalone/bitdash
+
+# Dados locais do usuário (nunca versionar)
+BitDashData/
+*.db
+*.db-wal
+*.db-shm
+*.vault.zip
+*.vault.zip.bak
+*.vault.zip.tmp
+
+# Ambiente
+.env
+analytics/.venv/
+bitdash-standalone/analytics/.venv/
+__pycache__/
+*.pyc
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

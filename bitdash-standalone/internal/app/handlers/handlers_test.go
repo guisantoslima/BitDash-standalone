@@ -17,6 +17,7 @@ import (
 	"bitdash-standalone/internal/app"
 	"bitdash-standalone/internal/app/testutil"
 	"bitdash-standalone/internal/web"
+	webassets "bitdash-standalone/web"
 )
 
 type env struct {
@@ -28,7 +29,7 @@ type env struct {
 func newEnv(t *testing.T) *env {
 	db := testutil.NewDB(t)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	renderer := web.NewRenderer("../../../web/templates")
+	renderer := web.NewRenderer(webassets.FS)
 	r := chi.NewRouter()
 	app.NewModule(func(*http.Request) *sql.DB { return db }, renderer, logger)(r)
 	return &env{t: t, srv: r, db: db}
@@ -95,7 +96,7 @@ func TestAssetAPI(t *testing.T) {
 func TestAssetScreens(t *testing.T) {
 	e := newEnv(t)
 
-	expect(t, e.do("GET", "/assets", "", nil), 200, "<!DOCTYPE html>", "Nenhum ativo cadastrado", "htmx")
+	expect(t, e.do("GET", "/assets", "", nil), 200, "<!DOCTYPE html>", "Nenhum ativo cadastrado", "htmx.min.js")
 	expect(t, e.do("GET", "/assets/new", "", htmx), 200, `name="symbol"`, "Novo ativo")
 
 	// Criar via HTMX devolve só o painel com a tabela atualizada.

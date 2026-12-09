@@ -3,73 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{{block "title" .}}BitDash{{end}}</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/1.9.10/htmx.min.js"></script>
-  <style>
-    :root {
-      --bd-bg: #f5f5f7; --bd-surface: #ffffff; --bd-surface-2: #f2f2f7;
-      --bd-text: #1d1d1f; --bd-text-2: #6e6e73; --bd-separator: rgba(60,60,67,.14);
-      --bd-accent: #0071e3; --bd-green: #248a3d; --bd-red: #d70015; --bd-orange: #c93400;
-      --bd-radius: 18px; --bd-radius-sm: 10px;
-      --bd-space-1: 4px; --bd-space-2: 8px; --bd-space-3: 12px; --bd-space-4: 16px; --bd-space-5: 24px; --bd-space-6: 40px;
-      --bd-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
-      --bd-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bd-bg: #000; --bd-surface: #1c1c1e; --bd-surface-2: #2c2c2e; --bd-text: #f5f5f7; --bd-text-2: #a1a1a6;
-        --bd-separator: rgba(84,84,88,.5); --bd-accent: #2997ff; --bd-green: #30d158; --bd-red: #ff453a; --bd-orange: #ff9f0a;
-        --bd-shadow: none; }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: var(--bd-font); background: var(--bd-bg); color: var(--bd-text);
-      -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; }
-    .bd-nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--bd-space-5);
-      padding: 0 var(--bd-space-5); height: 52px; background: color-mix(in srgb, var(--bd-surface) 72%, transparent);
-      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--bd-separator); }
-    .bd-nav .bd-brand { font-weight: 600; letter-spacing: -.01em; color: var(--bd-text); text-decoration: none; }
-    .bd-nav a { color: var(--bd-text-2); text-decoration: none; font-size: 14px; }
-    .bd-nav a:hover, .bd-nav a.is-active { color: var(--bd-text); }
-    .bd-main { max-width: 1080px; margin: 0 auto; padding: var(--bd-space-6) var(--bd-space-5); }
-    .bd-card { background: var(--bd-surface); border-radius: var(--bd-radius); box-shadow: var(--bd-shadow); padding: var(--bd-space-5); }
-    .bd-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 980px; padding: 8px 18px;
-      font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; transition: filter .15s, background .15s; }
-    .bd-btn-primary { background: var(--bd-accent); color: #fff; }
-    .bd-btn-primary:hover { filter: brightness(1.08); }
-    .bd-btn-secondary { background: var(--bd-surface-2); color: var(--bd-accent); }
-    .bd-btn-secondary:hover { filter: brightness(.97); }
-    .bd-field { display: flex; flex-direction: column; gap: 6px; }
-    .bd-field label { font-size: 13px; color: var(--bd-text-2); }
-    .bd-field input, .bd-field select, .bd-field textarea { font: inherit; color: var(--bd-text); background: var(--bd-surface-2);
-      border: 1px solid transparent; border-radius: var(--bd-radius-sm); padding: 9px 12px; outline: none; }
-    .bd-field input:focus, .bd-field select:focus, .bd-field textarea:focus { border-color: var(--bd-accent);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--bd-accent) 20%, transparent); }
-    .bd-grid { display: grid; gap: var(--bd-space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-    .bd-muted { color: var(--bd-text-2); }
-    .bd-alert-error { background: color-mix(in srgb, var(--bd-red) 10%, transparent); color: var(--bd-red);
-      border-radius: var(--bd-radius-sm); padding: 10px 14px; }
-    .bd-segmented { display: inline-flex; background: var(--bd-surface-2); border-radius: 9px; padding: 2px; }
-    .bd-segmented label { position: relative; padding: 5px 14px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--bd-text); }
-    .bd-segmented input { position: absolute; opacity: 0; pointer-events: none; }
-    .bd-segmented label:has(input:checked) { background: var(--bd-surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 500; }
-    @media (prefers-reduced-transparency: reduce) { .bd-nav { background: var(--bd-surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-    @media (prefers-contrast: more) { .bd-card { border: 1px solid var(--bd-text-2); box-shadow: none; } }
-    .bd-table { width: 100%; border-collapse: collapse; }
-    .bd-table th { text-align: left; font-size: 12px; font-weight: 500; color: var(--bd-text-2); padding: 0 12px 8px;
-      border-bottom: 1px solid var(--bd-separator); }
-    .bd-table td { padding: 12px; border-bottom: 1px solid var(--bd-separator); vertical-align: middle; }
-    .bd-table tr:last-child td { border-bottom: 0; }
-  </style>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <script src="/static/js/htmx.min.js" defer></script>
   {{block "head" .}}{{end}}
 </head>
 <body>
-  <nav class="bd-nav">
-    <a class="bd-brand" href="/">BitDash</a>
-    <a href="/assets" {{if eq .Active "assets"}}class="is-active"{{end}}>Ativos</a>
-    <a href="/transactions" {{if eq .Active "transactions"}}class="is-active"{{end}}>Transações</a>
-  </nav>
-  <main class="bd-main">
+  <header class="bd-topbar">
+    <a class="bd-brand" href="/"><span class="bd-brand-mark" aria-hidden="true">₿</span>BitDash</a>
+    {{block "nav" .}}
+    <nav class="bd-nav" aria-label="Principal">
+      <a href="/dashboard">Painel</a>
+      <a href="/assets">Ativos</a>
+      <a href="/transactions">Transações</a>
+    </nav>
+    <form method="post" action="/lock" class="bd-lock">
+      <button type="submit" class="bd-btn bd-btn-secondary bd-btn-sm" title="Grava os dados no cofre e fecha o acesso">
+        <span aria-hidden="true">🔒</span> Bloquear
+      </button>
+    </form>
+    {{end}}
+  </header>
+  <main class="bd-container">
     {{template "content" .}}
   </main>
 </body>
-</html>{{end}}
+</html>
+{{end}}

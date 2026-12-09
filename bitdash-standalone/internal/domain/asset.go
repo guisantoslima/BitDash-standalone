@@ -1,4 +1,3 @@
-
 package domain
 
 import "time"
@@ -25,4 +24,3 @@ func (a *Asset) Validate() error {
 	}
 	return nil
 }
-

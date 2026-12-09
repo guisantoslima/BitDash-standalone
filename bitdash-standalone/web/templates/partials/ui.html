@@ -34,6 +34,9 @@
   .bd-toggle input:checked::after { transform: translateX(16px); }
   .bd-table-wrap { overflow-x: auto; }
   .bd-filters .bd-field { min-width: 150px; }
+  .bd-segmented label { position: relative; }
+  .bd-segmented label:has(input:checked) { background: var(--bd-segment-selected); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .bd-page-head + .bd-stack, .bd-stack { margin-top: 0; }
   .htmx-request .bd-table-wrap { opacity: .6; transition: opacity .2s; }
   /* Feedback no toque: resposta imediata ao pressionar */
   .bd-btn:active, .bd-link:active { transform: scale(.97); transition: transform 100ms ease-out; }
@@ -49,4 +52,10 @@
   }
   @keyframes bd-fadein { from { opacity: 0; } }
 </style>
+<script>
+  // Marca o item do menu da página atual.
+  document.querySelectorAll('.bd-nav a').forEach(function (a) {
+    if (location.pathname.indexOf(a.getAttribute('href')) === 0) a.setAttribute('aria-current', 'page');
+  });
+</script>
 {{end}}

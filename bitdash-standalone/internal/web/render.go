@@ -1,40 +1,46 @@
-
 package web
 
 import (
+	"bytes"
 	"html/template"
+	"io/fs"
 	"net/http"
-	"path/filepath"
 )
 
-// Renderer carrega e renderiza os templates html/template a partir da pasta
-// web/templates, conforme Blueprint 16 (estrutura do repositório) e ADR-006
-// (server-side templates + HTMX, sem SPA).
+// Renderer renderiza os templates html/template embutidos no binário
+// (ADR-006: server-side templates + HTMX, sem SPA).
 type Renderer struct {
-	templatesDir string
+	fsys fs.FS
 }
 
-// NewRenderer cria um Renderer apontando para o diretório base de templates.
-func NewRenderer(templatesDir string) *Renderer {
-	return &Renderer{templatesDir: templatesDir}
+// NewRenderer cria um Renderer a partir de um FS que contém a pasta
+// "templates" (normalmente web.FS, embutido via go:embed).
+func NewRenderer(fsys fs.FS) *Renderer {
+	return &Renderer{fsys: fsys}
 }
 
-// Render renderiza um template nomeado (relativo a templatesDir) combinado
-// com o layout base, escrevendo a resposta HTML.
+// Render combina templates/layouts/base.html com a página informada
+// (relativa a templates/, ex: "dashboard/index.html") e escreve o HTML.
 //
-// Nesta fase (Sprint 0) o helper é minimalista: nos próximos sprints cada
-// handler usará Render para suas páginas (dashboard, assets, transactions,
-// settings).
+// A página define {{define "content"}} e, opcionalmente, {{define "title"}}
+// e {{define "nav"}} para sobrescrever os blocos padrão do layout.
 func (r *Renderer) Render(w http.ResponseWriter, page string, data any) error {
-	layout := filepath.Join(r.templatesDir, "layouts", "base.html")
-	pagePath := filepath.Join(r.templatesDir, page)
+	return r.RenderStatus(w, http.StatusOK, page, data)
+}
 
-	tmpl, err := template.ParseFiles(layout, pagePath)
+// RenderStatus é igual a Render, mas com status HTTP explícito.
+func (r *Renderer) RenderStatus(w http.ResponseWriter, status int, page string, data any) error {
+	tmpl, err := template.ParseFS(r.fsys, "templates/layouts/base.html", "templates/"+page)
 	if err != nil {
 		return err
 	}
-
+	// Renderiza em buffer para não enviar HTML pela metade em caso de erro.
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, "base", data); err != nil {
+		return err
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	return tmpl.ExecuteTemplate(w, "base", data)
+	w.WriteHeader(status)
+	_, err = buf.WriteTo(w)
+	return err
 }
-

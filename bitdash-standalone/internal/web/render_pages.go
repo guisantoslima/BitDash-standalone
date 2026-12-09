@@ -1,25 +1,23 @@
 package web
 
 import (
+	"bytes"
 	"html/template"
 	"net/http"
-	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/shopspring/decimal"
 )
 
-// TemplateFuncs são as funções disponíveis em todos os templates das telas.
+// TemplateFuncs são as funções disponíveis nas telas de cadastro.
 var TemplateFuncs = template.FuncMap{
 	"dec":      FormatDecimal,
 	"decp":     FormatDecimalPtr,
 	"datetime": func(t time.Time) string { return t.Local().Format("02/01/2006 15:04") },
-	"inputdt":  func(t time.Time) string { return t.Local().Format("2006-01-02T15:04") },
 }
 
-// FormatDecimal formata no padrão brasileiro (1.234,56), sem arredondar e sem
-// zeros à direita desnecessários.
+// FormatDecimal formata no padrão brasileiro (1.234,56), sem arredondar.
 func FormatDecimal(d decimal.Decimal) string {
 	s := d.String()
 	neg := strings.HasPrefix(s, "-")
@@ -50,36 +48,40 @@ func FormatDecimalPtr(d *decimal.Decimal) string {
 	return FormatDecimal(*d)
 }
 
-func (r *Renderer) parse(files ...string) (*template.Template, error) {
-	paths := make([]string, 0, len(files)+1)
-	paths = append(paths, filepath.Join(r.templatesDir, "layouts", "base.html"))
+func (r *Renderer) parsePages(files ...string) (*template.Template, error) {
+	paths := []string{"templates/layouts/base.html"}
 	for _, f := range files {
-		paths = append(paths, filepath.Join(r.templatesDir, f))
+		paths = append(paths, "templates/"+f)
 	}
-	return template.New("base.html").Funcs(TemplateFuncs).ParseFiles(paths...)
+	return template.New("base.html").Funcs(TemplateFuncs).ParseFS(r.fsys, paths...)
 }
 
-// RenderPage renderiza a página completa (layout base + arquivos informados).
-// O primeiro arquivo deve definir o template "content"; os demais podem
-// definir parciais usados por ele.
+func writeBuffered(w http.ResponseWriter, status int, tmpl *template.Template, name string, data any) error {
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, name, data); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+// RenderPage renderiza a página completa (layout base + arquivos). O primeiro
+// arquivo define "content"; os demais podem definir parciais.
 func (r *Renderer) RenderPage(w http.ResponseWriter, status int, data any, files ...string) error {
-	tmpl, err := r.parse(files...)
+	tmpl, err := r.parsePages(files...)
 	if err != nil {
 		return err
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(status)
-	return tmpl.ExecuteTemplate(w, "base", data)
+	return writeBuffered(w, status, tmpl, "base", data)
 }
 
-// RenderFragment renderiza apenas um template nomeado (resposta parcial para
-// requisições HTMX).
+// RenderFragment renderiza só um template nomeado (resposta parcial HTMX).
 func (r *Renderer) RenderFragment(w http.ResponseWriter, status int, name string, data any, files ...string) error {
-	tmpl, err := r.parse(files...)
+	tmpl, err := r.parsePages(files...)
 	if err != nil {
 		return err
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(status)
-	return tmpl.ExecuteTemplate(w, name, data)
+	return writeBuffered(w, status, tmpl, name, data)
 }

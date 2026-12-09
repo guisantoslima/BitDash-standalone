@@ -1,4 +1,3 @@
-
 package workspace
 
 import (
@@ -7,8 +6,9 @@ import (
 
 // Manager centraliza o ciclo de vida do workspace ativo da aplicação,
 // conforme responsabilidades definidas no Blueprint 5.1:
-//   InitializeWorkspace(path), ValidateWorkspace(path), LoadWorkspace(),
-//   SwitchWorkspace(path), CreateDefaultStructure(path)
+//
+//	InitializeWorkspace(path), ValidateWorkspace(path), LoadWorkspace(),
+//	SwitchWorkspace(path), CreateDefaultStructure(path)
 type Manager struct {
 	activePath string
 	config     WorkspaceConfig
@@ -32,9 +32,10 @@ func (m *Manager) Config() WorkspaceConfig {
 // InitializeWorkspace cria a estrutura do workspace em `path` (se ainda não
 // existir) e o carrega como workspace ativo. Trata os 3 cenários do
 // Blueprint seção 8:
-//   A. pasta vazia/inexistente → cria estrutura nova
-//   B. pasta já é workspace BitDash → apenas valida e conecta
-//   C. pasta existe com conteúdo incompatível → retorna erro explícito
+//
+//	A. pasta vazia/inexistente → cria estrutura nova
+//	B. pasta já é workspace BitDash → apenas valida e conecta
+//	C. pasta existe com conteúdo incompatível → retorna erro explícito
 func (m *Manager) InitializeWorkspace(path string) error {
 	validation, err := ValidateWorkspace(path)
 	if err != nil {
@@ -90,4 +91,3 @@ func (m *Manager) LoadWorkspace(path string) error {
 func (m *Manager) SwitchWorkspace(path string) error {
 	return m.InitializeWorkspace(path)
 }
-
