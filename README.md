@@ -299,7 +299,7 @@ flowchart TD
 
 ### Verificação automática (CI)
 
-Todo PR para a `main` (e todo push na `main`) roda o workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) no GitHub Actions:
+Todo PR para a `main` roda o workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) no GitHub Actions:
 
 | Check | O que confere |
 | --- | --- |
