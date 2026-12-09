@@ -2,7 +2,7 @@
  
 <p align="center">
   <img src="https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go&logoColor=white" alt="Go 1.22+">
-  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/Python-v1%20(opcional)-3776AB?logo=python&logoColor=white" alt="Python (v1, opcional)">
   <img src="https://img.shields.io/badge/SQLite-Local%20DB-003B57?logo=sqlite&logoColor=white" alt="SQLite Local DB">
   <img src="https://img.shields.io/badge/Local--First-100%25%20Offline-2EA44F" alt="Local-First 100% Offline">
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT">
@@ -14,8 +14,8 @@
  
 ## 📑 Navegue pelo projeto
  
-| 🎯 [Visão geral](#-visão-geral) | 🚀 [Início rápido](#-início-rápido) | 🏗️ [Estrutura](#-estrutura-do-workspace) | 📋 [Arquitetura](#-arquitetura) | ✅ [Funcionalidades](#-funcionalidades) | 📜 [Changelog](#-changelog) |
-|:---:|:---:|:---:|:---:|:---:|:---:|
+| 🎯 [Visão geral](#-visão-geral) | 🖼️ [Telas](#telas-do-app) | 🚀 [Início rápido](#-início-rápido) | 🔐 [Segurança](#seguranca) | 🏗️ [Estrutura](#-estrutura-do-workspace) | 📋 [Arquitetura](#-arquitetura) | ✅ [Funcionalidades](#-funcionalidades) | 🗺️ [Roadmap](#roadmap-v1) | 📜 [Changelog](#-changelog) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
  
 ---
  
@@ -30,32 +30,110 @@
 - **Privacidade**: nenhum dado de carteira ou transação sai da sua máquina.
 - **Simplicidade operacional**: sem servidores para manter, sem contas para criar.
 - **Portabilidade**: a pasta `BitDashData/` pode ser copiada, movida ou versionada como um único pacote.
-- **Resiliência**: backup e restauração simples via export/import de JSON/CSV, sem dependência de terceiros.
+- **Resiliência**: tudo fica num único arquivo cifrado; backup e restauração simples estão no roadmap da v1.
+
+> 📦 **Versão atual: v0 (demo visual).** Cofre com senha, cadastro de ativos e transações e painel com indicadores e gráficos, num executável único para Windows.
+
+---
+
+<a id="telas-do-app"></a>
+
+## 🖼️ Telas do app
+
+O visual segue o estilo Apple e acompanha o tema claro/escuro do sistema operacional.
+
+### Painel (tema claro)
+
+<p align="center"><img src="docs/images/v0/painel-claro.png" alt="Painel do BitDash no tema claro, com KPIs, gráficos e tabela por ativo" width="900"></p>
+
+### Painel (tema escuro)
+
+<p align="center"><img src="docs/images/v0/painel-escuro.png" alt="Painel do BitDash no tema escuro" width="900"></p>
+
+### Ativos
+
+<p align="center"><img src="docs/images/v0/ativos-claro.png" alt="Tela de ativos com saldo, investido e status" width="900"></p>
+
+### Transações
+
+<p align="center"><img src="docs/images/v0/transacoes-claro.png" alt="Tela de transações com filtros por ativo, tipo e período" width="900"></p>
+
 ---
  
 ## 🚀 Início rápido
 
-### Como rodar
+### Opção 1: executável pronto (Windows)
 
-Pré-requisitos: **Go 1.22+**. Python 3.11+ é opcional (motor analítico, ainda em construção).
+1. Baixe o `bitdash-v0.exe` e dê dois cliques. O app abre o navegador em `http://127.0.0.1:8080` (só na sua máquina, sem internet).
+2. O executável não é assinado: o Windows SmartScreen pode avisar. Clique em **Mais informações → Executar assim mesmo**.
+
+### Opção 2: a partir do código
+
+Pré-requisitos: **Go 1.22+**. Python não é necessário na v0 (os cálculos do painel são feitos em Go).
 
 ```bash
 cd bitdash-standalone
 make dev            # ou: go run ./cmd/bitdash
-make package        # gera bin/bitdash (no Windows: go build -o bin/bitdash.exe ./cmd/bitdash)
+make test           # testes Go
+make package        # gera bin/bitdash
 ```
 
-O app sobe em `http://127.0.0.1:8080` (só na sua máquina) e abre o navegador. Templates, CSS e HTMX vão embutidos no executável: ele roda de qualquer pasta e sem internet.
+Gerar o `.exe` do Windows a partir de qualquer sistema:
 
-### Primeira execução: senha do cofre e moeda base
+```bash
+cd bitdash-standalone
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/bitdash-v0.exe ./cmd/bitdash
+```
+
+Templates, CSS, HTMX e Chart.js vão embutidos no executável: ele roda de qualquer pasta e totalmente offline.
+
+### Primeira execução: moeda base e senha
 
 1. O app cria a pasta `BitDashData/` (padrão: `%USERPROFILE%\BitDashData` no Windows, `~/BitDashData` no Linux/macOS; troque com `BITDASH_WORKSPACE_PATH`).
 2. A tela **Proteja seus dados** pede a **moeda base** (BRL, USD ou EUR) e uma **senha** (mínimo 8 caracteres).
-3. Os dados passam a viver em `bitdash.vault.zip`, cifrado com **AES-256** (padrão WinZip AE-2, abre no 7-Zip com a mesma senha).
+3. Pronto: você cai no **Painel**. Cadastre um ativo em **Ativos** e registre entradas e retiradas em **Transações**.
 
-> ⚠️ Não existe recuperação de senha. Esqueceu a senha, perdeu o acesso aos dados.
+### Dados de exemplo (seed)
 
-### Cofre de dados
+Para ver o painel cheio sem digitar nada, crie dados de exemplo (BTC, ETH, SOL e 30 transações) num cofre vazio:
+
+```bash
+# Windows (PowerShell)
+$env:BITDASH_VAULT_PASSWORD="suasenha"; .\bitdash-v0.exe --seed
+
+# A partir do código
+cd bitdash-standalone
+BITDASH_VAULT_PASSWORD=suasenha make seed
+```
+
+> 💡 O app lembra o último workspace usado (`%USERPROFILE%\.bitdash\runtime.json`). Se você rodar o seed com outro `BITDASH_WORKSPACE_PATH`, ele vira o padrão das próximas aberturas.
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Para quê |
+| --- | --- | --- |
+| `BITDASH_WORKSPACE_PATH` | `~/BitDashData` | Pasta dos dados |
+| `BITDASH_PORT` | `8080` | Porta local |
+| `BITDASH_IDLE_LOCK_MINUTES` | `15` | Bloqueio por inatividade |
+| `BITDASH_AUTOSAVE_MINUTES` | `1` | Intervalo de regravação do cofre |
+| `BITDASH_OPEN_BROWSER` | `true` | Abrir o navegador ao iniciar |
+| `BITDASH_VAULT_PASSWORD` | (vazio) | Senha usada só pelo `--seed` |
+| `BITDASH_DEBUG` | `false` | Log detalhado |
+
+---
+
+<a id="seguranca"></a>
+
+## 🔐 Segurança
+
+- Os dados vivem em `BitDashData/bitdash.vault.zip`, um banco SQLite cifrado com **AES-256** (padrão WinZip AE-2; abre no 7-Zip com a mesma senha).
+- O servidor escuta só em `127.0.0.1`: nada fica exposto na rede.
+- A senha nunca vai para disco nem para o log. 5 senhas erradas seguidas exigem 30 s de espera.
+- O banco em claro existe só em `temp/` enquanto o app está desbloqueado.
+
+> ⚠️ **Não existe recuperação de senha.** Esqueceu a senha, perdeu o acesso aos dados. Guarde-a num gerenciador de senhas.
+
+### Ciclo do cofre
 
 | Momento | O que acontece |
 | --- | --- |
@@ -64,8 +142,6 @@ O app sobe em `http://127.0.0.1:8080` (só na sua máquina) e abre o navegador. 
 | Usando | Alterações regravadas no cofre a cada minuto (`BITDASH_AUTOSAVE_MINUTES`) |
 | Botão **Bloquear**, 15 min parado ou fechar o app (Ctrl+C / fechar a janela) | Cofre regravado e o banco em claro apagado |
 | Queda (luz, kill) | Na próxima abertura, após a senha, as últimas alterações são recuperadas |
-
-5 senhas erradas seguidas exigem 30 s de espera. A senha nunca vai para disco nem para o log.
 
 ---
  
@@ -94,6 +170,8 @@ O app sobe em `http://127.0.0.1:8080` (só na sua máquina) e abre o navegador. 
 ## 📋 Arquitetura
  
 BitDash adota uma arquitetura **dual runtime**: Go como host da aplicação e Python como motor analítico, com SQLite como armazenamento local oficial.
+
+> ℹ️ **Na v0, todos os cálculos do painel são feitos em Go** (`internal/dashboard`, com decimais exatos). O motor Python é o card [#37](https://github.com/guisantoslima/BitDash-standalone/issues/37) da v1; o diagrama abaixo mostra a arquitetura-alvo.
  
 ```mermaid
 flowchart TD
@@ -132,7 +210,7 @@ flowchart TD
 | --- | --- | --- |
 | **Go** (host) | Sobe servidor local, renderiza UI, CRUD, gerencia workspace, chama o motor Python | `GET /dashboard`, `POST /transactions`, `POST /workspace/select` |
 | **Python** (analytics) | Cálculo de métricas, consolidação de séries temporais, geração de relatórios | `calculate_dashboard_summary()`, `calculate_average_price_by_asset()` |
-| **SQLite** (storage) | Fonte oficial de persistência local | `bitdash.db` |
+| **SQLite** (storage) | Fonte oficial de persistência local, dentro do cofre cifrado | `bitdash.vault.zip` |
  
 ### 🏷️ Stack-alvo
  
@@ -147,44 +225,91 @@ flowchart TD
 ---
  
 ## ✅ Funcionalidades
- 
-### Versão 1 — MVP
- 
-- [x] Rodar o app localmente
-- [x] Salvar tudo na própria máquina
-- [x] Pasta estruturada padrão do BitDash
-- [x] Dados protegidos por senha (cofre .zip AES-256)
-- [ ] Cadastrar ativos, lançamentos e retiradas
-- [ ] Visualizar um dashboard com indicadores e gráficos
-- [ ] Fazer backup/restauração dos dados de forma simples
+
+### v0 — Demo visual (concluída)
+
+**🔐 Cofre de dados**
+- [x] Primeira abertura: escolha da moeda base (BRL, USD ou EUR) e criação da senha
+- [x] Dados em `.zip` AES-256; tela de desbloqueio; bloqueio manual e por 15 min de inatividade
+- [x] Regravação automática e recuperação após queda
+
+**🪙 Ativos**
+- [x] Cadastro e edição (símbolo, nome), com saldo e total investido por ativo
+- [x] Ativo só é **inativado**, nunca excluído (o histórico fica preservado); filtro "Mostrar inativos"
+
+**💸 Transações**
+- [x] Entradas e retiradas com quantidade, preço unitário, taxa e data/hora
+- [x] Filtros por ativo, tipo (todos/entradas/retiradas) e período
+- [x] Cancelamento em vez de exclusão; filtro "Mostrar canceladas"
+- [x] Bloqueio de saldo negativo (não dá para retirar mais do que se tem)
+- [x] Valores decimais exatos (sem erro de arredondamento de float) e formato pt-BR (`1.234,56`)
+
+**📊 Painel**
+- [x] 4 indicadores: total investido, total retirado, saldo líquido e número de transações
+- [x] 3 gráficos: patrimônio investido acumulado por mês (linha), distribuição da carteira por ativo (rosca) e entradas × retiradas por mês (barras)
+- [x] Tabela consolidada por ativo
+- [x] Filtro de período: 30 dias, 12 meses, tudo ou personalizado
+- [x] Gráficos com Chart.js embutido (funciona offline)
+
+**🎨 Interface e distribuição**
+- [x] Visual estilo Apple com tema claro/escuro seguindo o sistema operacional
+- [x] Dados de exemplo via `bitdash.exe --seed` ou `make seed`
+- [x] Executável único para Windows (`bitdash-v0.exe`)
+
 ---
- 
+
+<a id="roadmap-v1"></a>
+
+## 🗺️ Roadmap v1
+
+A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. Destaques:
+
+| Item | Card |
+| --- | --- |
+| CI no GitHub Actions (build, testes, gofmt) | [#23](https://github.com/guisantoslima/BitDash-standalone/issues/23) |
+| Trocar a senha do cofre | [#28](https://github.com/guisantoslima/BitDash-standalone/issues/28) |
+| Motor analítico em Python | [#37](https://github.com/guisantoslima/BitDash-standalone/issues/37) |
+| Backup e restauração dos dados | [#38](https://github.com/guisantoslima/BitDash-standalone/issues/38) |
+| Onboarding da primeira execução | [#40](https://github.com/guisantoslima/BitDash-standalone/issues/40) |
+| Pacote `.zip` para Windows | [#41](https://github.com/guisantoslima/BitDash-standalone/issues/41) |
+| Alternar tema claro/escuro manualmente | [#47](https://github.com/guisantoslima/BitDash-standalone/issues/47) |
+
+---
+
 ## 📜 Changelog
- 
+
 Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
- 
+
 ```text
-## [Unreleased]
+## [v0] - 2026-12-09
 ### Added
 - Cofre de dados: banco SQLite dentro de .zip AES-256 com senha, tela de criação/desbloqueio, bloqueio manual, por inatividade e ao fechar, recuperação após queda.
 - Escolha da moeda base (BRL/USD/EUR) na primeira abertura.
-- Templates, CSS e HTMX embutidos no executável (roda offline e de qualquer pasta).
-- Estrutura padrão de workspace (BitDashData/) e migrations automáticas.
+- Cadastro de ativos (inativação em vez de exclusão).
+- Transações de entrada e retirada com filtros, cancelamento e bloqueio de saldo negativo.
+- Valores decimais exatos e formatação pt-BR.
+- Painel com 4 KPIs, 3 gráficos (Chart.js offline), tabela por ativo e filtro de período.
+- Visual estilo Apple com tema claro/escuro seguindo o sistema.
+- Dados de exemplo (--seed / make seed) e build Windows (bitdash-v0.exe).
+- Templates, CSS, HTMX e Chart.js embutidos no executável (roda offline e de qualquer pasta).
 ### Fixed
 - Layout base renderizava sem `<head>` (HTMX nunca carregava).
+
+## [Unreleased]
 ### Planned
-- Cadastro de ativos e transações, dashboard com gráficos, backup/restauração, motor Python.
+- Itens do milestone v1: CI, troca de senha, motor Python, backup/restauração, onboarding, pacote .zip Windows, alternância de tema.
 ```
- 
- 
+
 ---
- 
+
 ## 🛠️ Ferramentas / Stack
  
 | Ferramenta | Uso | Link |
 | --- | --- | --- |
 | Go | Aplicação principal, servidor local, CRUD | https://go.dev |
-| Python | Motor analítico, relatórios e indicadores | https://python.org |
+| Python | Motor analítico (planejado para a v1) | https://python.org |
+| HTMX | Interações da UI sem framework JS | https://htmx.org |
+| Chart.js | Gráficos do painel (embutido, offline) | https://www.chartjs.org |
 | SQLite | Persistência local oficial | https://sqlite.org |
  
 ---
