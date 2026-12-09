@@ -13,9 +13,10 @@ test:
 migrate:
 	go run ./cmd/bitdash --migrate-only
 
-# Popula o workspace com dados de exemplo (seed) - implementado em sprints futuros
+# Cria dados de exemplo (BTC, ETH, SOL e 30 transações) no cofre vazio.
+# Uso: BITDASH_VAULT_PASSWORD=suasenha make seed
 seed:
-	@echo "seed: a implementar em sprint futuro"
+	go run ./cmd/bitdash --seed
 
 # Gera o binário de distribuição
 package:

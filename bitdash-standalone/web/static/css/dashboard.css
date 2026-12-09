@@ -1,0 +1,134 @@
+/* Painel (#36) — segue os tokens de web/static/css/base.css (estilo Apple).
+   Cada token tem um valor de reserva, para o painel funcionar mesmo sem o
+   base.css carregado. Cores por ativo: --bd-series-1..7 (ordem validada para
+   daltonismo; a cor segue o ativo, nunca a posição no ranking). */
+.dash {
+  --bd-series-1: #f47230; /* laranja */
+  --bd-series-2: #00b894; /* verde-água */
+  --bd-series-3: #f2a600; /* amarelo */
+  --bd-series-4: #ee7fac; /* magenta */
+  --bd-series-5: #008a17; /* verde */
+  --bd-series-6: #6a4ce2; /* violeta */
+  --bd-series-7: #ec4647; /* vermelho */
+  --bd-series-neutral: #aeaeb2;
+  --dash-bg: var(--bd-bg, #f5f5f7);
+  --dash-surface: var(--bd-surface, #ffffff);
+  --dash-surface-2: var(--bd-surface-2, #f2f2f7);
+  --dash-text: var(--bd-text, #1d1d1f);
+  --dash-text-2: var(--bd-text-2, #6e6e73);
+  --dash-sep: var(--bd-separator, rgba(60, 60, 67, 0.14));
+  --dash-accent: var(--bd-accent, #007aff);
+  --dash-red: var(--bd-red, #ff3b30);
+  --dash-radius: var(--bd-radius, 12px);
+  --dash-radius-lg: 18px;
+  --dash-shadow: var(--bd-shadow, 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04));
+  font-family: var(--bd-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif);
+  color: var(--dash-text);
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .dash {
+    --bd-series-1: #e76624;
+    --bd-series-2: #00a888;
+    --bd-series-3: #d28e05;
+    --bd-series-4: #e24d8b;
+    --bd-series-5: #0aac23;
+    --bd-series-6: #9887ef;
+    --bd-series-7: #eb6263;
+    --bd-series-neutral: #636366;
+    --dash-bg: var(--bd-bg, #000000);
+    --dash-surface: var(--bd-surface, #1c1c1e);
+    --dash-surface-2: var(--bd-surface-2, #2c2c2e);
+    --dash-text: var(--bd-text, #f5f5f7);
+    --dash-text-2: var(--bd-text-2, #98989d);
+    --dash-sep: var(--bd-separator, rgba(84, 84, 88, 0.6));
+    --dash-accent: var(--bd-accent, #0a84ff);
+    --dash-red: var(--bd-red, #ff453a);
+    --dash-shadow: var(--bd-shadow, none);
+  }
+}
+.dash *, .dash *::before, .dash *::after { box-sizing: border-box; }
+
+/* Cabeçalho + filtro */
+.dash-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.dash-title { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.dash-subtitle { margin: 4px 0 0; color: var(--dash-text-2); font-size: 15px; }
+.dash-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.dash-segmented { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--dash-surface-2); }
+.dash-segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.dash-segmented label { padding: 6px 14px; font-size: 13px; font-weight: 500; border-radius: 7px; cursor: pointer; color: var(--dash-text); transition: background .2s, box-shadow .2s; white-space: nowrap; }
+.dash-segmented input:checked + label { background: var(--dash-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); font-weight: 600; }
+.dash-segmented input:focus-visible + label { outline: 2px solid var(--dash-accent); outline-offset: 1px; }
+.dash-custom { display: none; align-items: center; gap: 8px; font-size: 13px; color: var(--dash-text-2); }
+.dash-filter:has(#periodo-personalizado:checked) .dash-custom { display: flex; }
+.dash-custom input { font: inherit; color: var(--dash-text); background: var(--dash-surface); border: 1px solid var(--dash-sep); border-radius: 8px; padding: 5px 8px; margin-left: 4px; }
+.dash-btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 980px; border: 0; cursor: pointer; text-decoration: none; color: var(--dash-accent); background: var(--dash-surface-2); }
+.dash-btn-primary { background: var(--dash-accent); color: #fff; }
+.dash-btn:hover { filter: brightness(1.05); }
+/* Resposta imediata no toque/clique (pointer-down), não só ao soltar. */
+.dash-btn:active, .dash-segmented label:active { transform: scale(0.97); transition: transform 100ms ease-out; }
+
+/* Corpo */
+.dash-body { display: grid; gap: 16px; transition: opacity .2s; }
+.dash-body.htmx-swapping, .htmx-request .dash-body, .dash-body.htmx-request { opacity: .55; }
+.dash-period-text { margin: -4px 0 0; font-size: 13px; color: var(--dash-text-2); }
+.dash-card { background: var(--dash-surface); border-radius: var(--dash-radius-lg); box-shadow: var(--dash-shadow); padding: 20px; min-width: 0; }
+.dash-card header h2, .dash-table-header h2 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.dash-card header p { font-size: 13px; color: var(--dash-text-2); margin: 2px 0 0; }
+.dash-alert { padding: 12px 16px; border-radius: var(--dash-radius); background: color-mix(in srgb, var(--dash-red) 12%, transparent); color: var(--dash-red); font-size: 14px; }
+.dash-muted { color: var(--dash-text-2); }
+
+.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.dash-kpi h3 { margin: 0; font-size: 13px; font-weight: 500; color: var(--dash-text-2); }
+.dash-kpi-value { margin: 8px 0 4px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-kpi-value.is-negative { color: var(--dash-red); }
+.dash-kpi-hint { margin: 0; font-size: 12px; color: var(--dash-text-2); }
+
+.dash-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.dash-chart-card header { margin-bottom: 12px; position: relative; }
+.dash-canvas { position: relative; height: 260px; }
+.dash-canvas-short { height: 220px; }
+.dash-donut { position: relative; height: 190px; margin: 4px 0 12px; }
+.dash-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.dash-legend li { display: flex; align-items: center; gap: 8px; }
+.dash-legend li span:last-child:not(.dash-dot) { margin-left: auto; color: var(--dash-text-2); font-variant-numeric: tabular-nums; }
+.dash-legend-inline { display: flex; gap: 16px; position: absolute; top: 2px; right: 0; color: var(--dash-text-2); }
+.dash-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; margin-right: 6px; vertical-align: 0; }
+.dash-legend .dash-dot { margin-right: 0; }
+
+/* Tabela */
+.dash-table-header { margin-bottom: 8px; }
+.dash-table-wrap { overflow-x: auto; }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--dash-text); font-family: inherit; }
+.dash-table th { font-size: 12px; font-weight: 500; color: var(--dash-text-2); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--dash-sep); white-space: nowrap; }
+.dash-table td { padding: 12px; border-bottom: 1px solid var(--dash-sep); white-space: nowrap; }
+.dash-table tr:last-child td { border-bottom: 0; }
+.dash-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.dash-share { display: inline-flex; align-items: center; gap: 8px; }
+.dash-share-bar { width: 64px; height: 6px; border-radius: 3px; background: var(--dash-surface-2); overflow: hidden; }
+.dash-share-bar span { display: block; height: 100%; border-radius: 3px; }
+
+/* Estado vazio */
+.dash-empty { text-align: center; padding: 56px 24px; }
+.dash-empty-icon svg { fill: var(--dash-accent); opacity: .85; }
+.dash-empty h2 { font-size: 22px; margin: 16px 0 6px; }
+.dash-empty p { color: var(--dash-text-2); margin: 0 auto; max-width: 440px; }
+.dash-empty-actions { display: flex; gap: 12px; justify-content: center; margin: 20px 0 16px; }
+.dash-hint { font-size: 13px; }
+.dash-hint code { font-family: ui-monospace, "SF Mono", Menlo, monospace; background: var(--dash-surface-2); padding: 1px 6px; border-radius: 5px; }
+
+@media (max-width: 1100px) {
+  .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .dash-row { grid-template-columns: 1fr; }
+  .dash-legend-inline { position: static; margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash *, .dash-body { transition: none !important; }
+  .dash-btn:active, .dash-segmented label:active { transform: none; }
+}
+@media (prefers-contrast: more) {
+  .dash-card { box-shadow: none; border: 1px solid var(--dash-text-2); }
+}

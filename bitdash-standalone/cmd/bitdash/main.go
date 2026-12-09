@@ -19,8 +19,10 @@ import (
 	webassets "bitdash-standalone/web"
 
 	"bitdash-standalone/internal/config"
+	"bitdash-standalone/internal/dashboard"
 	"bitdash-standalone/internal/database"
 	"bitdash-standalone/internal/logging"
+	"bitdash-standalone/internal/seed"
 	"bitdash-standalone/internal/vault"
 	"bitdash-standalone/internal/web"
 	"bitdash-standalone/internal/workspace"
@@ -28,6 +30,7 @@ import (
 
 func main() {
 	migrateOnly := flag.Bool("migrate-only", false, "abre o cofre (senha em BITDASH_VAULT_PASSWORD), aplica migrations e sai")
+	seedOnly := flag.Bool("seed", false, "abre o cofre (senha em BITDASH_VAULT_PASSWORD), cria dados de exemplo se estiver vazio e sai")
 	flag.Parse()
 
 	cfg := config.LoadAppConfig()
@@ -84,15 +87,21 @@ func main() {
 		runMigrateOnly(v, logger)
 		return
 	}
+	if *seedOnly {
+		runSeed(v, logger)
+		return
+	}
 
 	// Passo 5 (Blueprint 7.1) — subir servidor local, bind apenas em
 	// 127.0.0.1 (ADR de segurança / README seção 19).
-	router := web.NewRouter(web.Deps{
+	deps := web.Deps{
 		Logger:   logger,
 		Renderer: web.NewRenderer(webassets.FS),
 		Vault:    v,
 		Static:   webassets.FS,
-	})
+	}
+	dash := dashboard.NewHandler(web.DB, deps.Renderer, logger)
+	router := web.NewRouter(deps, dash.Register)
 
 	addr := fmt.Sprintf("127.0.0.1:%s", cfg.Port)
 	srv := &http.Server{Addr: addr, Handler: router, ReadHeaderTimeout: 10 * time.Second}
@@ -180,6 +189,41 @@ func runMigrateOnly(v *vault.Vault, logger *slog.Logger) {
 		os.Exit(1)
 	}
 	logger.Info("migrate_only_flag_set_exiting")
+}
+
+// runSeed cria os dados de exemplo da demo (#39) dentro do cofre. Só roda
+// com o cofre vazio; rodar de novo não duplica nada.
+func runSeed(v *vault.Vault, logger *slog.Logger) {
+	password := os.Getenv("BITDASH_VAULT_PASSWORD")
+	if password == "" {
+		fmt.Fprintln(os.Stderr, "--seed precisa da senha do cofre em BITDASH_VAULT_PASSWORD")
+		os.Exit(1)
+	}
+	var err error
+	if v.Exists() {
+		err = v.Open(password)
+	} else {
+		err = v.Create(password)
+	}
+	if err != nil {
+		logger.Error("seed_vault_open_failed", "error", err)
+		os.Exit(1)
+	}
+	nAssets, nTx, seedErr := seed.Run(context.Background(), v.DB(), time.Now())
+	if err := v.Seal(); err != nil {
+		logger.Error("seed_vault_seal_failed", "error", err)
+		os.Exit(1)
+	}
+	switch {
+	case errors.Is(seedErr, seed.ErrNotEmpty):
+		fmt.Println("seed: " + seedErr.Error())
+	case seedErr != nil:
+		logger.Error("seed_failed", "error", seedErr)
+		os.Exit(1)
+	default:
+		logger.Info("seed_done", "assets", nAssets, "transactions", nTx)
+		fmt.Printf("seed: %d ativos e %d transações de exemplo criados no cofre\n", nAssets, nTx)
+	}
 }
 
 func openBrowser(url string) {
