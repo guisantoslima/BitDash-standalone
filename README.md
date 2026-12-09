@@ -297,6 +297,24 @@ flowchart TD
 
 ---
 
+### Verificação automática (CI)
+
+Todo PR para a `main` (e todo push na `main`) roda o workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) no GitHub Actions:
+
+| Check | O que confere |
+| --- | --- |
+| `go` | `gofmt -l`, `go vet ./...` e `go test ./...` |
+| `build` | Compila para `linux/amd64` e `windows/amd64` (sem CGO). O `bitdash.exe` fica anexado ao run por 14 dias, para conferir o PR |
+| `python` | Roda `pytest` em `analytics/` quando existir a pasta `tests/` (hoje é pulado) |
+
+Antes de abrir um PR, rode os mesmos passos na sua máquina:
+
+```bash
+cd bitdash-standalone
+make check          # gofmt + go vet + go test, igual ao CI
+make fmt            # corrige a formatação, se o check acusar
+```
+
 <a id="roadmap-v1"></a>
 
 ## 🗺️ Roadmap v1
@@ -334,8 +352,10 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - Moeda base vinha com BRL pré-marcado na criação do cofre; agora a escolha é obrigatória e sem padrão (#42).
 
 ## [Unreleased]
+### Added
+- CI no GitHub Actions: gofmt, go vet, go test e build Linux/Windows em todo PR (#23); `make check` e `make fmt`.
 ### Planned
-- Itens do milestone v1: CI, troca de senha, motor Python, backup/restauração, onboarding.
+- Itens do milestone v1: troca de senha, motor Python, backup/restauração, onboarding.
 ```
 
 ---

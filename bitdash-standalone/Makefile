@@ -1,5 +1,5 @@
 
-.PHONY: dev test migrate seed package
+.PHONY: dev test fmt check migrate seed package
 
 # Sobe a aplicação em modo desenvolvimento
 dev:
@@ -8,6 +8,19 @@ dev:
 # Executa a suite de testes Go
 test:
 	go test ./... -v
+
+# Formata todo o código Go
+fmt:
+	gofmt -w .
+
+# Os mesmos passos do CI (gofmt, go vet, go test). Rode antes de abrir um PR.
+check:
+	@unformatted="$$(gofmt -l .)"; \
+	if [ -n "$$unformatted" ]; then \
+		echo "Arquivos fora do gofmt (rode 'make fmt'):"; echo "$$unformatted"; exit 1; \
+	fi
+	go vet ./...
+	go test ./...
 
 # Aplica migrations manualmente (útil para debug; o app já aplica no startup)
 migrate:

@@ -1,6 +1,7 @@
 # Binários
 *.exe
 bitdash-standalone/bin/
+bitdash-standalone/dist/
 bitdash-standalone/bitdash
 
 # Dados locais do usuário (nunca versionar)
