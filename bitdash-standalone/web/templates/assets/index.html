@@ -1,0 +1,81 @@
+{{define "title"}}Ativos · BitDash{{end}}
+{{define "content"}}
+{{template "ui-styles"}}
+<div class="bd-page-head">
+  <div>
+    <h1>Ativos</h1>
+    <p class="bd-muted">Criptoativos que você acompanha.</p>
+  </div>
+  <a class="bd-btn bd-btn-primary" href="/assets/new{{if .IncludeInactive}}?inactive=1{{end}}"
+     hx-get="/assets/new{{if .IncludeInactive}}?inactive=1{{end}}" hx-target="#asset-form-slot">+ Cadastrar ativo</a>
+</div>
+{{template "assets-panel" .}}
+{{end}}
+
+{{define "assets-panel"}}
+<div id="assets-panel" class="bd-stack">
+  {{if .Flash}}<div class="bd-flash" role="status">{{.Flash}}</div>{{end}}
+  {{if .Error}}<div class="bd-alert-error" role="alert">{{.Error}}</div>{{end}}
+  <div id="asset-form-slot">{{if .Form.Show}}{{template "asset-form" .}}{{end}}</div>
+
+  <div class="bd-card">
+    <div class="bd-row" style="margin-bottom:var(--bd-space-4)">
+      <strong>{{len .Rows}} {{if eq (len .Rows) 1}}ativo{{else}}ativos{{end}}</strong>
+      <span class="bd-spacer"></span>
+      <form action="/assets" method="get" hx-get="/assets" hx-target="#assets-panel" hx-swap="outerHTML"
+            hx-trigger="change" hx-push-url="true">
+        <label class="bd-toggle">
+          <input type="checkbox" name="inactive" value="1" {{if .IncludeInactive}}checked{{end}}>
+          Mostrar inativos
+        </label>
+        <noscript><button class="bd-link" type="submit">Aplicar</button></noscript>
+      </form>
+    </div>
+
+    {{if .Rows}}
+    <div class="bd-table-wrap">
+    <table class="bd-table">
+      <thead><tr>
+        <th>Símbolo</th><th>Nome</th><th class="bd-num">Saldo</th><th class="bd-num">Investido</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody>
+      {{range .Rows}}
+        <tr {{if not .IsActive}}class="bd-row-muted"{{end}}>
+          <td><span class="bd-symbol">{{.Symbol}}</span></td>
+          <td>{{.Name}}</td>
+          <td class="bd-num">{{dec .Position.Balance}}</td>
+          <td class="bd-num">{{dec .Position.InvestedValue}}</td>
+          <td>{{if .IsActive}}<span class="bd-badge bd-badge-green">Ativo</span>{{else}}<span class="bd-badge bd-badge-gray">Inativo</span>{{end}}</td>
+          <td class="bd-num">
+            <div class="bd-row" style="justify-content:flex-end">
+            {{if .IsActive}}
+              <a class="bd-link" href="/assets/{{.ID}}/edit{{if $.IncludeInactive}}?inactive=1{{end}}"
+                 hx-get="/assets/{{.ID}}/edit{{if $.IncludeInactive}}?inactive=1{{end}}" hx-target="#asset-form-slot">Editar</a>
+              <form method="post" action="/assets/{{.ID}}/deactivate{{if $.IncludeInactive}}?inactive=1{{end}}"
+                    hx-post="/assets/{{.ID}}/deactivate{{if $.IncludeInactive}}?inactive=1{{end}}" hx-target="#assets-panel" hx-swap="outerHTML"
+                    hx-confirm="Inativar {{.Symbol}}? Ele deixa de aparecer no cadastro de transações, mas continua no histórico.">
+                <button class="bd-link bd-link-danger" type="submit">Inativar</button>
+              </form>
+            {{else}}
+              <form method="post" action="/assets/{{.ID}}/reactivate?inactive=1"
+                    hx-post="/assets/{{.ID}}/reactivate?inactive=1" hx-target="#assets-panel" hx-swap="outerHTML">
+                <button class="bd-link" type="submit">Reativar</button>
+              </form>
+            {{end}}
+            </div>
+          </td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    </div>
+    {{else}}
+    <div class="bd-empty">
+      <h2>Nenhum ativo cadastrado</h2>
+      <p class="bd-muted">Cadastre BTC, ETH ou qualquer outro ativo para começar a registrar transações.</p>
+      <a class="bd-btn bd-btn-primary" href="/assets/new" hx-get="/assets/new" hx-target="#asset-form-slot">Cadastrar ativo</a>
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

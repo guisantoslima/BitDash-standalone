@@ -18,6 +18,7 @@ import (
 
 	webassets "bitdash-standalone/web"
 
+	"bitdash-standalone/internal/app"
 	"bitdash-standalone/internal/config"
 	"bitdash-standalone/internal/dashboard"
 	"bitdash-standalone/internal/database"
@@ -94,14 +95,14 @@ func main() {
 
 	// Passo 5 (Blueprint 7.1) — subir servidor local, bind apenas em
 	// 127.0.0.1 (ADR de segurança / README seção 19).
-	deps := web.Deps{
+	renderer := web.NewRenderer(webassets.FS)
+	cadastros := app.NewModule(web.DB, renderer, logger)
+	router := web.NewRouter(web.Deps{
 		Logger:   logger,
-		Renderer: web.NewRenderer(webassets.FS),
+		Renderer: renderer,
 		Vault:    v,
 		Static:   webassets.FS,
-	}
-	dash := dashboard.NewHandler(web.DB, deps.Renderer, logger)
-	router := web.NewRouter(deps, dash.Register)
+	}, cadastros, dashboard.NewHandler(web.DB, renderer, logger).Register)
 
 	addr := fmt.Sprintf("127.0.0.1:%s", cfg.Port)
 	srv := &http.Server{Addr: addr, Handler: router, ReadHeaderTimeout: 10 * time.Second}

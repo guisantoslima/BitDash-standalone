@@ -1,0 +1,73 @@
+{{define "tx-form"}}
+{{$e := .Form.Errors}}{{$in := .Form.Input}}
+<form class="bd-card{{if .Form.Enter}} bd-enter{{end}}" method="post" action="/transactions?{{.Filters.Query}}"
+      hx-post="/transactions" hx-include="#tx-filters" hx-target="#tx-panel" hx-swap="outerHTML">
+  <div class="bd-row" style="margin-bottom:var(--bd-space-4)">
+    <h2 class="bd-form-title" style="margin:0">Nova transação</h2>
+    <span class="bd-spacer"></span>
+    <div class="bd-segmented" role="radiogroup" aria-label="Tipo">
+      <label><input type="radio" name="transaction_type" value="ENTRY" {{if ne $in.TransactionType "WITHDRAWAL"}}checked{{end}}>Entrada</label>
+      <label><input type="radio" name="transaction_type" value="WITHDRAWAL" {{if eq $in.TransactionType "WITHDRAWAL"}}checked{{end}}>Retirada</label>
+    </div>
+  </div>
+  {{with index $e "transaction_type"}}<p class="bd-alert-error">{{.}}</p>{{end}}
+  {{if not .ActiveAssets}}
+    <p class="bd-muted">Nenhum ativo ativo. <a class="bd-link" href="/assets/new">Cadastre um ativo</a> primeiro.</p>
+  {{end}}
+  <div class="bd-grid">
+    <div class="bd-field {{if index $e "asset_id"}}has-error{{end}}">
+      <label for="tx-asset">Ativo</label>
+      <select id="tx-asset" name="asset_id" required>
+        <option value="">Selecione…</option>
+        {{range .ActiveAssets}}<option value="{{.ID}}" {{if eq .ID $in.AssetID}}selected{{end}}>{{.Symbol}} · {{.Name}}</option>{{end}}
+      </select>
+      {{with index $e "asset_id"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "transaction_date"}}has-error{{end}}">
+      <label for="tx-date">Data</label>
+      <input id="tx-date" type="datetime-local" name="transaction_date" value="{{$in.TransactionDate}}" required>
+      {{with index $e "transaction_date"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "quantity"}}has-error{{end}}">
+      <label for="tx-qty">Quantidade</label>
+      <input id="tx-qty" name="quantity" value="{{$in.Quantity}}" inputmode="decimal" placeholder="0,015" autocomplete="off" required>
+      {{with index $e "quantity"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "unit_price"}}has-error{{end}}">
+      <label for="tx-price">Preço unitário</label>
+      <input id="tx-price" name="unit_price" value="{{$in.UnitPrice}}" inputmode="decimal" placeholder="350000,00" autocomplete="off">
+      {{with index $e "unit_price"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "total_value"}}has-error{{end}}">
+      <label for="tx-total">Total</label>
+      <input id="tx-total" name="total_value" value="{{$in.TotalValue}}" inputmode="decimal" placeholder="Qtd × preço" autocomplete="off">
+      {{with index $e "total_value"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "fee_amount"}}has-error{{end}}">
+      <label for="tx-fee">Taxa</label>
+      <input id="tx-fee" name="fee_amount" value="{{$in.FeeAmount}}" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      {{with index $e "fee_amount"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "fee_currency"}}has-error{{end}}">
+      <label for="tx-feecur">Moeda da taxa</label>
+      <input id="tx-feecur" name="fee_currency" value="{{$in.FeeCurrency}}" placeholder="BRL" maxlength="10" style="text-transform:uppercase">
+      {{with index $e "fee_currency"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "source"}}has-error{{end}}">
+      <label for="tx-source">Origem</label>
+      <input id="tx-source" name="source" value="{{$in.Source}}" placeholder="Corretora, carteira…" maxlength="100">
+      {{with index $e "source"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index $e "notes"}}has-error{{end}}" style="grid-column: 1 / -1">
+      <label for="tx-notes">Observação</label>
+      <textarea id="tx-notes" name="notes" rows="2" maxlength="500">{{$in.Notes}}</textarea>
+      {{with index $e "notes"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+  </div>
+  <div class="bd-actions">
+    <a class="bd-btn bd-btn-secondary" href="/transactions?{{.Filters.Query}}"
+       onclick="if (window.htmx) { this.closest('form').remove(); return false; }">Cancelar</a>
+    <button class="bd-btn bd-btn-primary" type="submit">Registrar</button>
+  </div>
+</form>
+{{end}}
