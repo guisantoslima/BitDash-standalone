@@ -40,7 +40,7 @@
 
 ## 🖼️ Telas do app
 
-O visual segue o estilo Apple e acompanha o tema claro/escuro do sistema operacional.
+O visual segue o estilo Apple. O tema pode ser **Claro**, **Escuro** ou **Sistema** (acompanha o sistema operacional, que é o padrão).
 
 ### Painel (tema claro)
 
@@ -256,7 +256,8 @@ flowchart TD
 - [x] Gráficos com Chart.js embutido (funciona offline)
 
 **🎨 Interface e distribuição**
-- [x] Visual estilo Apple com tema claro/escuro seguindo o sistema operacional
+- [x] Visual estilo Apple com tema claro e escuro
+- [x] Seletor de tema com três opções: **Claro**, **Escuro** e **Sistema** (segue o sistema operacional, padrão) ([#47](https://github.com/guisantoslima/BitDash-standalone/issues/47))
 - [x] Dados de exemplo via `bitdash.exe --seed` ou `make seed`
 - [x] Build de executável único para Windows a partir do repositório (`bitdash-v0.exe`)
 
@@ -276,7 +277,6 @@ A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. De
 | Backup e restauração dos dados | [#38](https://github.com/guisantoslima/BitDash-standalone/issues/38) |
 | Onboarding da primeira execução | [#40](https://github.com/guisantoslima/BitDash-standalone/issues/40) |
 | Pacote `.zip` para Windows | [#41](https://github.com/guisantoslima/BitDash-standalone/issues/41) |
-| Alternar tema claro/escuro manualmente | [#47](https://github.com/guisantoslima/BitDash-standalone/issues/47) |
 
 ---
 
@@ -293,7 +293,7 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - Transações de entrada e retirada com filtros, cancelamento e bloqueio de saldo negativo.
 - Valores decimais exatos e formatação pt-BR.
 - Painel com 4 KPIs, 3 gráficos (Chart.js offline), tabela por ativo e filtro de período.
-- Visual estilo Apple com tema claro/escuro seguindo o sistema.
+- Visual estilo Apple com tema claro/escuro e seletor de tema (Claro, Escuro ou Sistema).
 - Dados de exemplo (--seed / make seed) e build Windows a partir do repositório (bitdash-v0.exe).
 - Templates, CSS, HTMX e Chart.js embutidos no executável (roda offline e de qualquer pasta).
 ### Fixed
@@ -301,7 +301,7 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 ### Planned
-- Itens do milestone v1: CI, troca de senha, motor Python, backup/restauração, onboarding, pacote .zip Windows, alternância de tema.
+- Itens do milestone v1: CI, troca de senha, motor Python, backup/restauração, onboarding, pacote .zip Windows.
 ```
 
 ---
