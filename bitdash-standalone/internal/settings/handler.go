@@ -26,6 +26,7 @@ import (
 type Vault interface {
 	Backup(dst string) error
 	Restore(src, password string) error
+	ChangePassword(current, next string) error
 }
 
 // Renderer é implementado por web.Renderer.
@@ -53,6 +54,7 @@ func (h *Handler) Register(r chi.Router) {
 	r.Get("/settings", h.page)
 	r.Post("/settings/backup", h.backup)
 	r.Post("/settings/restore", h.restore)
+	r.Post("/settings/password", h.changePassword)
 	r.Post("/settings/export/transactions", h.exportTransactions)
 	r.Post("/settings/export/dashboard", h.exportDashboard)
 }
@@ -84,13 +86,17 @@ var flashes = map[string]string{
 	"restored":  "Dados restaurados de %s. A partir de agora, a senha do cofre é a senha desse backup.",
 	"csv":       "Transações exportadas para %s. Atenção: o arquivo não é protegido por senha.",
 	"dashboard": "Painel exportado para %s. Atenção: o arquivo não é protegido por senha.",
+	"password":  "Senha do cofre alterada. Backups feitos antes da troca continuam abrindo com a senha antiga.",
 }
 
 func (h *Handler) page(w http.ResponseWriter, r *http.Request) {
 	p := h.pageData()
 	q := r.URL.Query()
 	if msg, ok := flashes[q.Get("ok")]; ok {
-		p.Flash = fmt.Sprintf(msg, q.Get("f"))
+		p.Flash = msg
+		if strings.Contains(msg, "%s") {
+			p.Flash = fmt.Sprintf(msg, q.Get("f"))
+		}
 	}
 	h.renderPage(w, http.StatusOK, p)
 }
@@ -294,4 +300,29 @@ func (h *Handler) saveExport(w http.ResponseWriter, r *http.Request, prefix, ext
 	}
 	h.logger.Info("export_written", "file", filepath.Base(dst))
 	h.done(w, r, key, filepath.Join(workspace.ExportsDir, filepath.Base(dst)))
+}
+
+// POST /settings/password (current, password, confirm) (#28)
+func (h *Handler) changePassword(w http.ResponseWriter, r *http.Request) {
+	current := r.PostFormValue("current")
+	next := r.PostFormValue("password")
+	if next != r.PostFormValue("confirm") {
+		h.fail(w, http.StatusBadRequest, "A nova senha e a confirmação não conferem.")
+		return
+	}
+	if next == current {
+		h.fail(w, http.StatusBadRequest, "A nova senha precisa ser diferente da atual.")
+		return
+	}
+	switch err := h.vault.ChangePassword(current, next); {
+	case err == nil:
+		http.Redirect(w, r, "/settings?ok=password", http.StatusSeeOther)
+	case errors.Is(err, vault.ErrVaultWrongPassword):
+		h.fail(w, http.StatusUnauthorized, "Senha atual incorreta. A senha não foi trocada.")
+	case errors.Is(err, vault.ErrWeakPassword):
+		h.fail(w, http.StatusBadRequest, fmt.Sprintf("A nova senha precisa ter pelo menos %d caracteres.", vault.MinPasswordLen))
+	default:
+		h.logger.Error("change_password_failed", "error", err)
+		h.fail(w, http.StatusInternalServerError, "Não foi possível trocar a senha. O cofre continua com a senha antiga.")
+	}
 }

@@ -244,3 +244,37 @@ func TestSettingsPageRenders(t *testing.T) {
 		t.Fatalf("%d %s", rec.Code, body)
 	}
 }
+
+func TestChangePasswordFlow(t *testing.T) {
+	e := newEnv(t)
+	const newPW = "nova-senha-456"
+	post := func(cur, next, confirm string) int {
+		return e.do("POST", "/settings/password", url.Values{"current": {cur}, "password": {next}, "confirm": {confirm}}).Code
+	}
+
+	if c := post("errada-1234", newPW, newPW); c != http.StatusUnauthorized {
+		t.Fatalf("senha atual errada: %d", c)
+	}
+	if c := post(pw, newPW, "outra-coisa-1"); c != http.StatusBadRequest {
+		t.Fatalf("confirmação diferente: %d", c)
+	}
+	if c := post(pw, "curta", "curta"); c != http.StatusBadRequest {
+		t.Fatalf("senha fraca: %d", c)
+	}
+	if c := post(pw, newPW, newPW); c != http.StatusSeeOther {
+		t.Fatalf("troca: %d", c)
+	}
+	if body := e.do("GET", "/settings?ok=password", nil).Body.String(); !strings.Contains(body, "Senha do cofre alterada") {
+		t.Fatal("sem mensagem de sucesso")
+	}
+
+	if err := e.v.Seal(); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.v.Open(pw); err == nil {
+		t.Fatal("a senha antiga ainda abre o cofre")
+	}
+	if err := e.v.Open(newPW); err != nil {
+		t.Fatalf("a senha nova não abre o cofre: %v", err)
+	}
+}

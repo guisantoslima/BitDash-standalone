@@ -290,6 +290,10 @@ flowchart TD
 - [x] Exportar o painel em JSON (`exports/dashboard-AAAA-MM-DD.json`)
 - [x] Aviso de que as exportações ficam em claro, sem senha
 
+**🔑 Senha do cofre** ([#28](https://github.com/guisantoslima/BitDash-standalone/issues/28)), em **Configurações**
+- [x] Trocar a senha informando a senha atual, a nova e a confirmação
+- [x] Regravação atômica: se falhar no meio, o cofre continua com a senha antiga; o `.bak` também passa para a nova senha
+
 ---
 
 ### Verificação automática (CI)
@@ -315,11 +319,7 @@ make fmt            # corrige a formatação, se o check acusar
 
 ## 🗺️ Roadmap v1
 
-A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. Destaques:
-
-| Item | Card |
-| --- | --- |
-| Trocar a senha do cofre | [#28](https://github.com/guisantoslima/BitDash-standalone/issues/28) |
+A v1 (MVP completo) está no milestone **v1 - MVP completo** do repositório. O que já entrou aparece em [Funcionalidades](#-funcionalidades), na seção v1. Próximos passos: hotsite com materiais de apresentação, treinamento e testes ([#53](https://github.com/guisantoslima/BitDash-standalone/issues/53)) e importação de CSV de corretoras.
 
 ---
 
@@ -348,13 +348,14 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - CI no GitHub Actions: gofmt, go vet, go test e build Linux/Windows em todo PR (#23); `make check` e `make fmt`.
 - ADR 0002: cálculo do painel só em Go.
 - Tela Configurações: backup cifrado, restauração com senha e confirmação, exportação de transações (CSV para Excel pt-BR) e do painel (JSON) (#38).
+- Troca da senha do cofre em Configurações, com regravação atômica (#28).
 ### Removed
 - Motor analítico em Python (pasta analytics/, BITDASH_PYTHON_PATH e job python do CI); o app fica 100% em Go (#58, substitui o #37).
 ### Security
 - CI sem artefatos de binário; SHA-256 dos binários no resumo do run; actions fixadas por SHA (#54).
 - SECURITY.md com o aviso de que não existe .exe oficial e o canal para reportar binários falsos (#54).
 ### Planned
-- Itens do milestone v1: troca de senha.
+- Hotsite (#53) e importação de CSV de corretoras.
 ```
 
 ---
