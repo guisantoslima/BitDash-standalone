@@ -57,6 +57,27 @@
       {{end}}
     </section>
 
+    <section class="bd-card" aria-labelledby="sec-password">
+      <h2 id="sec-password">Senha do cofre</h2>
+      <p class="bd-muted">O cofre é regravado com a nova senha. Se algo falhar no meio, ele continua com a senha antiga. Backups já feitos continuam abrindo com a senha da época em que foram criados.</p>
+      <form method="post" action="/settings/password" class="bd-form">
+        <div class="bd-field">
+          <label for="pw-current">Senha atual</label>
+          <input id="pw-current" name="current" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="bd-field">
+          <label for="pw-new">Nova senha</label>
+          <input id="pw-new" name="password" type="password" autocomplete="new-password" minlength="{{.MinLen}}" required>
+        </div>
+        <div class="bd-field">
+          <label for="pw-confirm">Confirme a nova senha</label>
+          <input id="pw-confirm" name="confirm" type="password" autocomplete="new-password" minlength="{{.MinLen}}" required>
+        </div>
+        <p class="bd-muted" style="margin:0;font-size:13px">Mínimo de {{.MinLen}} caracteres. Não existe recuperação de senha: guarde-a num gerenciador de senhas.</p>
+        <div><button type="submit" class="bd-btn bd-btn-primary">Trocar senha</button></div>
+      </form>
+    </section>
+
     <section class="bd-card" aria-labelledby="sec-export">
       <h2 id="sec-export">Exportar</h2>
       <div class="bd-alert-warning" role="note">Os arquivos exportados <strong>não são protegidos por senha</strong>. Guarde-os em lugar seguro e apague quando não precisar mais.</div>
