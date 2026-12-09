@@ -1,0 +1,24 @@
+{{define "asset-form"}}
+<form class="bd-card{{if .Form.Enter}} bd-enter{{end}}" method="post" action="{{.Form.Action}}{{if .IncludeInactive}}?inactive=1{{end}}"
+      hx-post="{{.Form.Action}}{{if .IncludeInactive}}?inactive=1{{end}}" hx-target="#assets-panel" hx-swap="outerHTML">
+  <h2 class="bd-form-title">{{.Form.Title}}</h2>
+  <div class="bd-grid">
+    <div class="bd-field {{if index .Form.Errors "symbol"}}has-error{{end}}">
+      <label for="asset-symbol">Símbolo</label>
+      <input id="asset-symbol" name="symbol" value="{{.Form.Symbol}}" placeholder="BTC" maxlength="10" autocomplete="off"
+             autofocus style="text-transform:uppercase" required>
+      {{with index .Form.Errors "symbol"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+    <div class="bd-field {{if index .Form.Errors "name"}}has-error{{end}}" style="grid-column: span 2">
+      <label for="asset-name">Nome</label>
+      <input id="asset-name" name="name" value="{{.Form.Name}}" placeholder="Bitcoin" maxlength="60" required>
+      {{with index .Form.Errors "name"}}<span class="bd-field-error">{{.}}</span>{{end}}
+    </div>
+  </div>
+  <div class="bd-actions">
+    <a class="bd-btn bd-btn-secondary" href="/assets{{if .IncludeInactive}}?inactive=1{{end}}"
+       onclick="if (window.htmx) { this.closest('form').remove(); return false; }">Cancelar</a>
+    <button class="bd-btn bd-btn-primary" type="submit">{{.Form.Submit}}</button>
+  </div>
+</form>
+{{end}}

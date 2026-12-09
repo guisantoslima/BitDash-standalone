@@ -1,0 +1,52 @@
+{{define "ui-styles"}}
+<style>
+  .bd-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--bd-space-4); margin-bottom: var(--bd-space-5); flex-wrap: wrap; }
+  .bd-page-head h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+  .bd-page-head p { margin: 4px 0 0; }
+  .bd-stack { display: flex; flex-direction: column; gap: var(--bd-space-4); }
+  .bd-row { display: flex; align-items: center; gap: var(--bd-space-3); flex-wrap: wrap; }
+  .bd-spacer { flex: 1; }
+  .bd-flash { background: color-mix(in srgb, var(--bd-green) 12%, transparent); color: var(--bd-green);
+    border-radius: var(--bd-radius-sm); padding: 10px 14px; animation: bd-fade 2.5s ease 3s forwards; }
+  @keyframes bd-fade { to { opacity: 0; height: 0; padding: 0; margin: -8px 0 0; } }
+  .bd-form-title { font-size: 20px; font-weight: 600; margin: 0 0 var(--bd-space-4); letter-spacing: -.01em; }
+  .bd-field .bd-field-error { color: var(--bd-red); font-size: 12px; }
+  .bd-field.has-error input, .bd-field.has-error select { border-color: var(--bd-red); }
+  .bd-actions { display: flex; gap: var(--bd-space-2); justify-content: flex-end; margin-top: var(--bd-space-5); }
+  .bd-symbol { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 28px; padding: 0 8px;
+    border-radius: 8px; background: var(--bd-surface-2); font-weight: 600; font-size: 13px; letter-spacing: .02em; }
+  .bd-badge { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 980px; }
+  .bd-badge-green { background: color-mix(in srgb, var(--bd-green) 14%, transparent); color: var(--bd-green); }
+  .bd-badge-red { background: color-mix(in srgb, var(--bd-red) 12%, transparent); color: var(--bd-red); }
+  .bd-badge-gray { background: var(--bd-surface-2); color: var(--bd-text-2); }
+  .bd-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bd-table th.bd-num { text-align: right; }
+  .bd-row-muted td { color: var(--bd-text-2); }
+  .bd-row-canceled td:not(:last-child) { text-decoration: line-through; color: var(--bd-text-2); }
+  .bd-link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--bd-accent); cursor: pointer; text-decoration: none; }
+  .bd-link-danger { color: var(--bd-red); }
+  .bd-empty { text-align: center; padding: var(--bd-space-6) var(--bd-space-4); }
+  .bd-empty h2 { font-size: 20px; margin: 0 0 6px; }
+  .bd-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--bd-text-2); cursor: pointer; }
+  .bd-toggle input { appearance: none; width: 38px; height: 22px; border-radius: 11px; background: var(--bd-separator); position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+  .bd-toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .bd-toggle input:checked { background: var(--bd-green); }
+  .bd-toggle input:checked::after { transform: translateX(16px); }
+  .bd-table-wrap { overflow-x: auto; }
+  .bd-filters .bd-field { min-width: 150px; }
+  .htmx-request .bd-table-wrap { opacity: .6; transition: opacity .2s; }
+  /* Feedback no toque: resposta imediata ao pressionar */
+  .bd-btn:active, .bd-link:active { transform: scale(.97); transition: transform 100ms ease-out; }
+  .bd-btn:focus-visible, .bd-link:focus-visible { outline: 3px solid color-mix(in srgb, var(--bd-accent) 45%, transparent); outline-offset: 2px; }
+  /* O formulário nasce de cima (de onde fica o botão que o abriu) */
+  .bd-enter { transform-origin: top right; animation: bd-materialize 280ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes bd-materialize { from { opacity: 0; transform: scale(.98) translateY(-6px); } }
+  .bd-page-head h1 { line-height: 1.08; }
+  @media (prefers-reduced-motion: reduce) {
+    .bd-enter { animation: bd-fadein 160ms ease; }
+    .bd-btn:active, .bd-link:active { transform: none; }
+    .bd-toggle input, .bd-toggle input::after { transition: none; }
+  }
+  @keyframes bd-fadein { from { opacity: 0; } }
+</style>
+{{end}}

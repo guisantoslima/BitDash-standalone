@@ -1,4 +1,3 @@
-
 package web
 
 import (
@@ -13,11 +12,15 @@ import (
 // dashboard, settings, workspace) serão registrados em sprints futuros, mas
 // a função já recebe o Renderer para que os próximos sprints só precisem
 // adicionar `r.Get(...)` / `r.Post(...)` aqui.
-func NewRouter(logger *slog.Logger, renderer *Renderer) http.Handler {
+func NewRouter(logger *slog.Logger, renderer *Renderer, modules ...func(r chi.Router)) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(LoggingMiddleware(logger))
 	r.Use(RecoverMiddleware(logger))
+
+	for _, m := range modules {
+		m(r)
+	}
 
 	// Placeholder: a partir do Sprint 3 isto redireciona para /dashboard.
 	// Por ora, apenas confirma que o servidor está de pé.
@@ -33,4 +36,3 @@ func NewRouter(logger *slog.Logger, renderer *Renderer) http.Handler {
 
 	return r
 }
-

@@ -1,11 +1,13 @@
 package main
 
 import (
+	"database/sql"
 	"flag"
 	"fmt"
 	"net/http"
 	"os"
 
+	"bitdash-standalone/internal/app"
 	"bitdash-standalone/internal/config"
 	"bitdash-standalone/internal/database"
 	"bitdash-standalone/internal/logging"
@@ -75,7 +77,8 @@ func main() {
 	// Passo 5 (Blueprint 7.1) — subir servidor local, bind apenas em
 	// 127.0.0.1 (ADR de segurança / README seção 19).
 	renderer := web.NewRenderer("web/templates")
-	router := web.NewRouter(logger, renderer)
+	cadastros := app.NewModule(func(*http.Request) *sql.DB { return db }, renderer, logger)
+	router := web.NewRouter(logger, renderer, cadastros)
 
 	addr := fmt.Sprintf("127.0.0.1:%s", cfg.Port)
 	logger.Info("server_starting", "addr", addr)

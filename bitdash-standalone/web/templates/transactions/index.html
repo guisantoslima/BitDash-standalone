@@ -1,0 +1,113 @@
+{{define "title"}}Transações · BitDash{{end}}
+{{define "content"}}
+{{template "ui-styles"}}
+<div class="bd-page-head">
+  <div>
+    <h1>Transações</h1>
+    <p class="bd-muted">Entradas e retiradas dos seus ativos.</p>
+  </div>
+  <div class="bd-row">
+    <a class="bd-btn bd-btn-secondary" href="/transactions/new?type=WITHDRAWAL"
+       hx-get="/transactions/new?type=WITHDRAWAL" hx-target="#tx-form-slot" hx-include="#tx-filters">− Retirada</a>
+    <a class="bd-btn bd-btn-primary" href="/transactions/new?type=ENTRY"
+       hx-get="/transactions/new?type=ENTRY" hx-target="#tx-form-slot" hx-include="#tx-filters">+ Entrada</a>
+  </div>
+</div>
+{{template "tx-panel" .}}
+{{end}}
+
+{{define "tx-panel"}}
+<div id="tx-panel" class="bd-stack">
+  {{if .Flash}}<div class="bd-flash" role="status">{{.Flash}}</div>{{end}}
+  {{if .Error}}<div class="bd-alert-error" role="alert">{{.Error}}</div>{{end}}
+  <div id="tx-form-slot">{{if .Form.Show}}{{template "tx-form" .}}{{end}}</div>
+
+  <div class="bd-card">
+    <form id="tx-filters" class="bd-row bd-filters" action="/transactions" method="get"
+          hx-get="/transactions" hx-target="#tx-panel" hx-swap="outerHTML" hx-trigger="change" hx-push-url="true"
+          style="margin-bottom:var(--bd-space-4); align-items:flex-end">
+      <div class="bd-field">
+        <label for="f-asset">Ativo</label>
+        <select id="f-asset" name="f_asset">
+          <option value="">Todos</option>
+          {{range .Assets}}<option value="{{.ID}}" {{if eq .ID $.Filters.Asset}}selected{{end}}>{{.Symbol}}{{if not .IsActive}} (inativo){{end}}</option>{{end}}
+        </select>
+      </div>
+      <div class="bd-field">
+        <label>Tipo</label>
+        <div class="bd-segmented">
+          <label><input type="radio" name="f_type" value="" {{if eq .Filters.Type ""}}checked{{end}}>Todos</label>
+          <label><input type="radio" name="f_type" value="ENTRY" {{if eq .Filters.Type "ENTRY"}}checked{{end}}>Entradas</label>
+          <label><input type="radio" name="f_type" value="WITHDRAWAL" {{if eq .Filters.Type "WITHDRAWAL"}}checked{{end}}>Retiradas</label>
+        </div>
+      </div>
+      <div class="bd-field">
+        <label for="f-from">De</label>
+        <input id="f-from" type="date" name="f_from" value="{{.Filters.From}}">
+      </div>
+      <div class="bd-field">
+        <label for="f-to">Até</label>
+        <input id="f-to" type="date" name="f_to" value="{{.Filters.To}}">
+      </div>
+      <span class="bd-spacer"></span>
+      <label class="bd-toggle" style="padding-bottom:8px">
+        <input type="checkbox" name="f_canceled" value="1" {{if .Filters.Canceled}}checked{{end}}>
+        Mostrar canceladas
+      </label>
+      <noscript><button class="bd-btn bd-btn-secondary" type="submit">Filtrar</button></noscript>
+    </form>
+
+    {{if .Rows}}
+    <div class="bd-table-wrap">
+    <table class="bd-table">
+      <thead><tr>
+        <th>Data</th><th>Ativo</th><th>Tipo</th><th class="bd-num">Quantidade</th><th class="bd-num">Preço unit.</th>
+        <th class="bd-num">Total</th><th class="bd-num">Taxa</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody>
+      {{range .Rows}}
+        <tr {{if eq .Status "CANCELED"}}class="bd-row-canceled"{{end}}>
+          <td style="white-space:nowrap">{{datetime .TransactionDate}}</td>
+          <td><span class="bd-symbol">{{.AssetSymbol}}</span></td>
+          <td>{{if eq .TransactionType "ENTRY"}}<span class="bd-badge bd-badge-green">↓ Entrada</span>{{else}}<span class="bd-badge bd-badge-red">↑ Retirada</span>{{end}}</td>
+          <td class="bd-num">{{dec .Quantity}}</td>
+          <td class="bd-num">{{decp .UnitPrice}}</td>
+          <td class="bd-num">{{decp .TotalValue}}</td>
+          <td class="bd-num">{{decp .FeeAmount}}{{with .FeeCurrency}} {{.}}{{end}}</td>
+          <td>{{if eq .Status "CANCELED"}}<span class="bd-badge bd-badge-gray">Cancelada</span>{{else}}<span class="bd-badge bd-badge-green">Ativa</span>{{end}}</td>
+          <td class="bd-num">
+            {{if eq .Status "ACTIVE"}}
+            <form method="post" action="/transactions/{{.ID}}/cancel?{{$.Filters.Query}}"
+                  hx-post="/transactions/{{.ID}}/cancel" hx-include="#tx-filters" hx-target="#tx-panel" hx-swap="outerHTML"
+                  hx-confirm="Cancelar esta transação de {{.AssetSymbol}}? Ela continua no histórico, mas sai dos cálculos.">
+              <button class="bd-link bd-link-danger" type="submit">Cancelar</button>
+            </form>
+            {{end}}
+          </td>
+        </tr>
+        {{with .Notes}}<tr><td></td><td colspan="8" class="bd-muted" style="padding-top:0;font-size:13px">{{.}}</td></tr>{{end}}
+      {{end}}
+      </tbody>
+    </table>
+    </div>
+    {{else}}
+    <div class="bd-empty">
+      {{if or .Filters.Any (not .ActiveAssets)}}
+        {{if not .Assets}}
+          <h2>Nenhum ativo cadastrado</h2>
+          <p class="bd-muted">Cadastre um ativo antes de registrar transações.</p>
+          <a class="bd-btn bd-btn-primary" href="/assets/new">Cadastrar ativo</a>
+        {{else}}
+          <h2>Nada encontrado</h2>
+          <p class="bd-muted">Nenhuma transação corresponde aos filtros.</p>
+        {{end}}
+      {{else}}
+        <h2>Nenhuma transação registrada</h2>
+        <p class="bd-muted">Registre a primeira entrada para ver seu saldo.</p>
+        <a class="bd-btn bd-btn-primary" href="/transactions/new?type=ENTRY" hx-get="/transactions/new?type=ENTRY" hx-target="#tx-form-slot">+ Entrada</a>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}
