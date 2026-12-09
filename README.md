@@ -85,6 +85,8 @@ Na primeira abertura você escolhe a moeda base (nenhuma vem marcada) e cria a s
 
 O executável é gerado a partir deste repositório: não distribuímos binário pronto. Assim você sabe exatamente qual código está rodando.
 
+> ⚠️ **Não existe `.exe` oficial para download**: nem nas Releases, nem nos artefatos do GitHub Actions, nem em sites ou grupos. O único caminho é clonar e buildar. Qualquer `.exe` oferecido por terceiros não é oficial; veja o [SECURITY.md](SECURITY.md) para reportar.
+
 Pré-requisitos: **Go 1.22+**. Nada mais: o app é um executável único, sem outro runtime.
 
 ### Rodar em modo desenvolvimento
@@ -289,7 +291,9 @@ Todo PR para a `main` roda o workflow [`.github/workflows/ci.yml`](.github/workf
 | Check | O que confere |
 | --- | --- |
 | `go` | `gofmt -l`, `go vet ./...` e `go test ./...` |
-| `build` | Compila para `linux/amd64` e `windows/amd64` (sem CGO). O `bitdash.exe` fica anexado ao run por 14 dias, para conferir o PR |
+| `build` | Compila para `linux/amd64` e `windows/amd64` (sem CGO) e escreve o SHA-256 dos binários no resumo do run. **Nenhum binário é anexado ao run** |
+
+As actions do workflow são fixadas pelo SHA do commit (a versão fica no comentário), não por tag.
 
 Antes de abrir um PR, rode os mesmos passos na sua máquina:
 
@@ -338,6 +342,9 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - ADR 0002: cálculo do painel só em Go.
 ### Removed
 - Motor analítico em Python (pasta analytics/, BITDASH_PYTHON_PATH e job python do CI); o app fica 100% em Go (#58, substitui o #37).
+### Security
+- CI sem artefatos de binário; SHA-256 dos binários no resumo do run; actions fixadas por SHA (#54).
+- SECURITY.md com o aviso de que não existe .exe oficial e o canal para reportar binários falsos (#54).
 ### Planned
 - Itens do milestone v1: troca de senha, backup/restauração.
 ```
