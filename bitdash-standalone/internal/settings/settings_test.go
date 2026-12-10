@@ -200,7 +200,7 @@ func TestBackupDeleteRestoreRoundTrip(t *testing.T) {
 	if cfg.LastBackupAt == "" {
 		t.Fatal("last_backup_at não foi gravado")
 	}
-	if page := e.do("GET", "/settings", nil).Body.String(); !strings.Contains(page, name) || strings.Contains(page, "Último backup: <strong>nunca") {
+	if page := e.do("GET", "/settings", nil).Body.String(); !strings.Contains(page, name) || strings.Contains(page, "<strong>nunca</strong>") {
 		t.Fatal("tela não lista o backup ou a data do último backup")
 	}
 
@@ -264,7 +264,7 @@ func TestChangePasswordFlow(t *testing.T) {
 	if c := post(pw, newPW, newPW); c != http.StatusSeeOther {
 		t.Fatalf("troca: %d", c)
 	}
-	if body := e.do("GET", "/settings?ok=password", nil).Body.String(); !strings.Contains(body, "Senha do cofre alterada") {
+	if body := e.do("GET", "/settings/password?ok=password", nil).Body.String(); !strings.Contains(body, "Senha do cofre alterada") {
 		t.Fatal("sem mensagem de sucesso")
 	}
 
@@ -276,5 +276,41 @@ func TestChangePasswordFlow(t *testing.T) {
 	}
 	if err := e.v.Open(newPW); err != nil {
 		t.Fatalf("a senha nova não abre o cofre: %v", err)
+	}
+}
+
+func TestSettingsSectionsMenu(t *testing.T) {
+	e := newEnv(t)
+	want := map[string]string{
+		"/settings/backup":     "Fazer backup agora",
+		"/settings/export":     "Exportar transações (CSV)",
+		"/settings/password":   "Trocar senha",
+		"/settings/appearance": "Seguir o sistema</span>",
+	}
+	for path, text := range want {
+		rec := e.do("GET", path, nil)
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || !strings.Contains(body, text) {
+			t.Fatalf("%s: %d, sem %q", path, rec.Code, text)
+		}
+		if !strings.Contains(body, `href="`+path+`" aria-current="page"`) {
+			t.Fatalf("%s: item do menu não marcado como atual", path)
+		}
+		// Cada seção mostra só o seu conteúdo.
+		for other, otherText := range want {
+			if other != path && strings.Contains(body, otherText) {
+				t.Fatalf("%s mostra conteúdo de %s", path, other)
+			}
+		}
+	}
+	if rec := e.do("GET", "/settings/nao-existe", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("seção inexistente: %d", rec.Code)
+	}
+	// Ações voltam para a própria seção.
+	if loc := e.do("POST", "/settings/backup", nil).Header().Get("Location"); !strings.HasPrefix(loc, "/settings/backup?ok=backup") {
+		t.Fatalf("backup redireciona para %q", loc)
+	}
+	if loc := e.do("POST", "/settings/export/transactions", nil).Header().Get("Location"); !strings.HasPrefix(loc, "/settings/export?ok=csv") {
+		t.Fatalf("exportação redireciona para %q", loc)
 	}
 }
