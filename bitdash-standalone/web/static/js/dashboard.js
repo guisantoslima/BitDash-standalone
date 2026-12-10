@@ -155,7 +155,9 @@
       var total = data.allocation.reduce(function (s, a) { return s + a.value; }, 0);
       var center = {
         id: "center",
-        afterDraw: function (chart) {
+        // afterDatasetsDraw (e não afterDraw): o total fica entre as fatias e o
+        // tooltip; com afterDraw ele era pintado por cima da caixa do tooltip.
+        afterDatasetsDraw: function (chart) {
           var meta = chart.getDatasetMeta(0);
           if (!meta.data.length) return;
           var p = meta.data[0];
