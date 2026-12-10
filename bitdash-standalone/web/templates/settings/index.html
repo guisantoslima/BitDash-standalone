@@ -1,39 +1,129 @@
-{{define "title"}}Configurações · BitDash{{end}}
+{{define "title"}}{{.Section.Title}} · Configurações · BitDash{{end}}
 {{define "content"}}
 {{template "ui-styles"}}
 <style>
-  .bd-settings { display: grid; gap: var(--bd-space-4); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
-  .bd-settings h2 { font-size: 20px; font-weight: 600; margin: 0 0 6px; letter-spacing: -.01em; }
-  .bd-settings .bd-card > p { margin: 0 0 var(--bd-space-3); }
-  .bd-path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
-  .bd-settings .bd-form { margin-top: var(--bd-space-3); }
+  /* Configurações: menu lateral + seção aberta à direita (estilo painel de conta). */
+  .bd-settings-head { margin-bottom: var(--bd-space-5); }
+  .bd-settings-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+  .bd-settings-head p { margin: 4px 0 0; }
+
+  .bd-settings-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: var(--bd-space-6); align-items: start; }
+
+  /* Menu lateral */
+  .bd-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 2px; }
+  .bd-side-group { font-size: 12px; font-weight: 600; color: var(--bd-text-2); margin: var(--bd-space-4) 0 var(--bd-space-1); padding: 0 12px; }
+  .bd-side-group:first-child { margin-top: 0; }
+  .bd-side a {
+    position: relative; display: flex; align-items: center; gap: 10px;
+    padding: 7px 12px; border-radius: var(--bd-radius-sm);
+    color: var(--bd-text); font-weight: 500; font-size: 14px;
+  }
+  .bd-side a:hover { background: color-mix(in srgb, var(--bd-surface) 60%, transparent); text-decoration: none; }
+  .bd-side a[aria-current="page"] { background: var(--bd-surface); font-weight: 600; }
+  .bd-side a[aria-current="page"]::before {
+    content: ""; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 4px; border-radius: 2px; background: var(--bd-accent-fill);
+  }
+  .bd-side a:focus-visible { outline: 3px solid color-mix(in srgb, var(--bd-accent) 45%, transparent); outline-offset: 1px; }
+  .bd-side svg { width: 16px; height: 16px; flex: none; color: var(--bd-text-2); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .bd-side a[aria-current="page"] svg { color: var(--bd-text); }
+
+  /* Seção aberta */
+  .bd-pane { min-width: 0; max-width: 720px; }
+  .bd-pane > .bd-alert-info, .bd-pane > .bd-alert-error { margin-bottom: var(--bd-space-5); }
+  .bd-sub { margin-bottom: var(--bd-space-6); }
+  .bd-sub:last-child { margin-bottom: 0; }
+  .bd-sub h2 {
+    font-size: 22px; font-weight: 600; letter-spacing: -.015em; margin: 0 0 var(--bd-space-3);
+    padding-bottom: var(--bd-space-2); border-bottom: 1px solid var(--bd-separator);
+  }
+  .bd-sub p { margin: 0 0 var(--bd-space-3); max-width: 65ch; }
+  .bd-sub .bd-form { margin-top: var(--bd-space-4); max-width: 420px; }
+  .bd-meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--bd-space-4); margin: 0 0 var(--bd-space-4); font-size: 14px; }
+  .bd-meta dt { color: var(--bd-text-2); }
+  .bd-meta dd { margin: 0; min-width: 0; }
+  .bd-path { font-family: var(--bd-font-mono); font-size: 12px; word-break: break-all; }
+  .bd-hint { font-size: 13px; color: var(--bd-text-2); margin: 0; }
+  /* Fora de card, o fundo "surface-2" some no tema claro (é a cor da página):
+     campos e botões secundários usam "surface". */
+  .bd-sub:not(.bd-danger) .bd-btn-secondary,
+  .bd-sub:not(.bd-danger) .bd-field input { background: var(--bd-surface); }
+  .bd-sub:not(.bd-danger) .bd-btn-secondary { box-shadow: inset 0 0 0 1px var(--bd-separator); }
+
+  /* Zona de perigo: ação que apaga dados atuais */
+  .bd-danger { background: var(--bd-surface); border: 1px solid color-mix(in srgb, var(--bd-red) 55%, transparent); border-radius: var(--bd-radius); padding: var(--bd-space-4) var(--bd-space-5); }
+  .bd-danger h2 { color: var(--bd-red); }
+
+  /* Aparência: três opções grandes que espelham o seletor do cabeçalho */
+  .bd-theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bd-space-3); max-width: 560px; }
+  .bd-theme-option {
+    display: flex; flex-direction: column; align-items: stretch; gap: var(--bd-space-2); padding: var(--bd-space-2);
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--bd-text); text-align: left;
+    background: var(--bd-surface); border: 1px solid var(--bd-separator); border-radius: var(--bd-radius); cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .bd-theme-option:hover { border-color: var(--bd-text-2); }
+  .bd-theme-option[aria-pressed="true"] { border-color: var(--bd-accent-fill); box-shadow: 0 0 0 1px var(--bd-accent-fill); }
+  .bd-theme-option:focus-visible { outline: 3px solid color-mix(in srgb, var(--bd-accent) 45%, transparent); outline-offset: 2px; }
+  .bd-theme-option span { padding: 0 var(--bd-space-1) var(--bd-space-1); }
+  .bd-swatch { display: block; height: 64px; border-radius: var(--bd-radius-sm); overflow: hidden; position: relative; }
+  .bd-swatch i { position: absolute; left: 10px; right: 10px; height: 8px; border-radius: 4px; }
+  .bd-swatch-light { background: #f2f2f7; }
+  .bd-swatch-light i { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .bd-swatch-dark { background: #000; }
+  .bd-swatch-dark i { background: #2c2c2e; }
+  .bd-swatch-system { background: linear-gradient(90deg, #f2f2f7 50%, #000 50%); }
+  .bd-swatch-system i { background: linear-gradient(90deg, #fff 50%, #2c2c2e 50%); }
+  .bd-swatch i:nth-child(1) { top: 12px; width: 45%; }
+  .bd-swatch i:nth-child(2) { top: 28px; }
+  .bd-swatch i:nth-child(3) { top: 44px; width: 70%; }
+
+  @media (max-width: 760px) {
+    .bd-settings-layout { grid-template-columns: 1fr; gap: var(--bd-space-5); }
+    .bd-side { position: static; flex-direction: row; overflow-x: auto; gap: var(--bd-space-1); padding-bottom: var(--bd-space-1); border-bottom: 1px solid var(--bd-separator); }
+    .bd-side-group { display: none; }
+    .bd-side a { white-space: nowrap; }
+    .bd-side a[aria-current="page"]::before { left: 12px; right: 12px; top: auto; bottom: -5px; width: auto; height: 3px; }
+    .bd-theme-options { grid-template-columns: 1fr; }
+  }
 </style>
-<div class="bd-page-head">
-  <div>
-    <h1>Configurações</h1>
-    <p class="bd-muted">Backup, restauração e exportação dos seus dados.</p>
-  </div>
+
+<div class="bd-settings-head">
+  <h1>Configurações</h1>
+  <p class="bd-muted">Seus dados ficam só nesta máquina, no cofre cifrado.</p>
 </div>
 
-<div class="bd-stack">
-  {{if .Flash}}<div class="bd-alert-info" role="status">{{.Flash}}</div>{{end}}
-  {{if .Error}}<div class="bd-alert-error" role="alert">{{.Error}}</div>{{end}}
+<div class="bd-settings-layout">
+  <nav class="bd-side" aria-label="Seções de configurações">
+    {{$cur := .Section.Slug}}{{$group := ""}}
+    {{range .Sections}}
+      {{if ne .Group $group}}{{$group = .Group}}<div class="bd-side-group">{{.Group}}</div>{{end}}
+      <a href="/settings/{{.Slug}}"{{if eq .Slug $cur}} aria-current="page"{{end}}>
+        {{template "settings-icon" .Icon}}{{.Title}}
+      </a>
+    {{end}}
+  </nav>
 
-  <div class="bd-settings">
-    <section class="bd-card" aria-labelledby="sec-backup">
+  <div class="bd-pane">
+    {{if .Flash}}<div class="bd-alert-info" role="status">{{.Flash}}</div>{{end}}
+    {{if .Error}}<div class="bd-alert-error" role="alert">{{.Error}}</div>{{end}}
+
+    {{if eq .Section.Slug "backup"}}
+    <section class="bd-sub" aria-labelledby="sec-backup">
       <h2 id="sec-backup">Backup</h2>
       <p class="bd-muted">Copia o cofre cifrado para a pasta de backups. O backup abre com a senha atual do cofre.</p>
-      <p class="bd-muted">Último backup: <strong>{{if .LastBackup}}{{.LastBackup}}{{else}}nunca{{end}}</strong></p>
-      <p class="bd-path bd-muted">{{.BackupsDir}}</p>
+      <dl class="bd-meta">
+        <dt>Último backup</dt><dd><strong>{{if .LastBackup}}{{.LastBackup}}{{else}}nunca{{end}}</strong></dd>
+        <dt>Pasta</dt><dd class="bd-path">{{.BackupsDir}}</dd>
+      </dl>
       <form method="post" action="/settings/backup">
         <button type="submit" class="bd-btn bd-btn-primary">Fazer backup agora</button>
       </form>
     </section>
 
-    <section class="bd-card" aria-labelledby="sec-restore">
-      <h2 id="sec-restore">Restaurar</h2>
+    <section class="bd-sub bd-danger" aria-labelledby="sec-restore">
+      <h2 id="sec-restore">Restaurar backup</h2>
       {{if .Backups}}
-      <div class="bd-alert-warning" role="note">Os dados atuais serão <strong>substituídos</strong> pelos do backup, e a senha do cofre passa a ser a senha do backup. A versão atual fica guardada em <code>bitdash.vault.zip.bak</code>.</div>
+      <p>Os dados atuais serão <strong>substituídos</strong> pelos do backup, e a senha do cofre passa a ser a senha do backup. A versão atual fica guardada em <code>bitdash.vault.zip.bak</code>.</p>
       <form method="post" action="/settings/restore" class="bd-form"
             onsubmit="return confirm('Substituir todos os dados atuais pelos do backup escolhido?')">
         <div class="bd-field">
@@ -56,9 +146,35 @@
       <p class="bd-muted">Nenhum backup encontrado. Para restaurar um backup de outra pasta ou máquina, copie o arquivo <code>.vault.zip</code> para a pasta de backups e recarregue esta página.</p>
       {{end}}
     </section>
+    {{end}}
 
-    <section class="bd-card" aria-labelledby="sec-password">
-      <h2 id="sec-password">Senha do cofre</h2>
+    {{if eq .Section.Slug "export"}}
+    <section class="bd-sub" aria-labelledby="sec-export">
+      <h2 id="sec-export">Exportar dados</h2>
+      <div class="bd-alert-warning" role="note">Os arquivos exportados <strong>não são protegidos por senha</strong>. Guarde-os em lugar seguro e apague quando não precisar mais.</div>
+      <dl class="bd-meta" style="margin-top:var(--bd-space-4)">
+        <dt>Pasta</dt><dd class="bd-path">{{.ExportsDir}}</dd>
+      </dl>
+    </section>
+    <section class="bd-sub" aria-labelledby="sec-export-tx">
+      <h2 id="sec-export-tx">Transações</h2>
+      <p class="bd-muted">Todas as transações em CSV para Excel (separador ponto e vírgula, UTF-8).</p>
+      <form method="post" action="/settings/export/transactions">
+        <button type="submit" class="bd-btn bd-btn-secondary">Exportar transações (CSV)</button>
+      </form>
+    </section>
+    <section class="bd-sub" aria-labelledby="sec-export-dash">
+      <h2 id="sec-export-dash">Painel</h2>
+      <p class="bd-muted">Indicadores e séries do painel, de todo o período, em JSON.</p>
+      <form method="post" action="/settings/export/dashboard">
+        <button type="submit" class="bd-btn bd-btn-secondary">Exportar painel (JSON)</button>
+      </form>
+    </section>
+    {{end}}
+
+    {{if eq .Section.Slug "password"}}
+    <section class="bd-sub" aria-labelledby="sec-password">
+      <h2 id="sec-password">Trocar a senha do cofre</h2>
       <p class="bd-muted">O cofre é regravado com a nova senha. Se algo falhar no meio, ele continua com a senha antiga. Backups já feitos continuam abrindo com a senha da época em que foram criados.</p>
       <form method="post" action="/settings/password" class="bd-form">
         <div class="bd-field">
@@ -73,24 +189,37 @@
           <label for="pw-confirm">Confirme a nova senha</label>
           <input id="pw-confirm" name="confirm" type="password" autocomplete="new-password" minlength="{{.MinLen}}" required>
         </div>
-        <p class="bd-muted" style="margin:0;font-size:13px">Mínimo de {{.MinLen}} caracteres. Não existe recuperação de senha: guarde-a num gerenciador de senhas.</p>
+        <p class="bd-hint">Mínimo de {{.MinLen}} caracteres. Não existe recuperação de senha: guarde-a num gerenciador de senhas.</p>
         <div><button type="submit" class="bd-btn bd-btn-primary">Trocar senha</button></div>
       </form>
     </section>
+    {{end}}
 
-    <section class="bd-card" aria-labelledby="sec-export">
-      <h2 id="sec-export">Exportar</h2>
-      <div class="bd-alert-warning" role="note">Os arquivos exportados <strong>não são protegidos por senha</strong>. Guarde-os em lugar seguro e apague quando não precisar mais.</div>
-      <p class="bd-path bd-muted" style="margin-top:var(--bd-space-3)">{{.ExportsDir}}</p>
-      <div class="bd-row">
-        <form method="post" action="/settings/export/transactions">
-          <button type="submit" class="bd-btn bd-btn-secondary" title="CSV para Excel (separador ponto e vírgula, UTF-8)">Transações (CSV)</button>
-        </form>
-        <form method="post" action="/settings/export/dashboard">
-          <button type="submit" class="bd-btn bd-btn-secondary" title="Painel de todo o período em JSON">Painel (JSON)</button>
-        </form>
+    {{if eq .Section.Slug "appearance"}}
+    <section class="bd-sub" aria-labelledby="sec-theme">
+      <h2 id="sec-theme">Tema</h2>
+      <p class="bd-muted">Vale para todas as telas e fica salvo no cofre. É o mesmo seletor do canto do cabeçalho.</p>
+      <div class="bd-theme-options" role="group" aria-labelledby="sec-theme">
+        <button type="button" class="bd-theme-option" data-theme-choice="light" aria-pressed="false">
+          <span class="bd-swatch bd-swatch-light" aria-hidden="true"><i></i><i></i><i></i></span><span>Claro</span>
+        </button>
+        <button type="button" class="bd-theme-option" data-theme-choice="dark" aria-pressed="false">
+          <span class="bd-swatch bd-swatch-dark" aria-hidden="true"><i></i><i></i><i></i></span><span>Escuro</span>
+        </button>
+        <button type="button" class="bd-theme-option" data-theme-choice="system" aria-pressed="false">
+          <span class="bd-swatch bd-swatch-system" aria-hidden="true"><i></i><i></i><i></i></span><span>Seguir o sistema</span>
+        </button>
       </div>
     </section>
+    {{end}}
   </div>
 </div>
+{{end}}
+
+{{define "settings-icon"}}
+{{- if eq . "archive"}}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg>
+{{- else if eq . "download"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>
+{{- else if eq . "key"}}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2"/></svg>
+{{- else if eq . "appearance"}}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
+{{- end}}
 {{end}}

@@ -52,6 +52,7 @@ func NewHandler(v Vault, workspacePath string, db func(*http.Request) *sql.DB, r
 // Register adiciona as rotas (assinatura de web.Module).
 func (h *Handler) Register(r chi.Router) {
 	r.Get("/settings", h.page)
+	r.Get("/settings/{section}", h.page)
 	r.Post("/settings/backup", h.backup)
 	r.Post("/settings/restore", h.restore)
 	r.Post("/settings/password", h.changePassword)
@@ -68,8 +69,39 @@ type BackupFile struct {
 	Modified string
 }
 
+// Section é um item do menu lateral da tela.
+type Section struct {
+	Slug  string // na URL: /settings/{slug}
+	Title string
+	Group string // título do grupo no menu
+	Icon  string // ícone SVG definido em settings/index.html
+}
+
+// sections na ordem do menu. A primeira é a que abre em /settings.
+var sections = []Section{
+	{"backup", "Backup e restauração", "Dados", "archive"},
+	{"export", "Exportar", "Dados", "download"},
+	{"password", "Senha do cofre", "Segurança", "key"},
+	{"appearance", "Aparência", "Preferências", "appearance"},
+}
+
+// findSection devolve a seção do slug; vazio é a primeira.
+func findSection(slug string) (Section, bool) {
+	if slug == "" {
+		return sections[0], true
+	}
+	for _, s := range sections {
+		if s.Slug == slug {
+			return s, true
+		}
+	}
+	return Section{}, false
+}
+
 // Page são os dados da tela.
 type Page struct {
+	Section    Section   // seção aberta à direita
+	Sections   []Section // menu lateral
 	Flash      string
 	Error      string
 	BackupsDir string
@@ -90,7 +122,12 @@ var flashes = map[string]string{
 }
 
 func (h *Handler) page(w http.ResponseWriter, r *http.Request) {
-	p := h.pageData()
+	sec, ok := findSection(chi.URLParam(r, "section"))
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	p := h.pageData(sec.Slug)
 	q := r.URL.Query()
 	if msg, ok := flashes[q.Get("ok")]; ok {
 		p.Flash = msg
@@ -101,8 +138,11 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request) {
 	h.renderPage(w, http.StatusOK, p)
 }
 
-func (h *Handler) pageData() Page {
+func (h *Handler) pageData(section string) Page {
+	sec, _ := findSection(section)
 	p := Page{
+		Section:    sec,
+		Sections:   sections,
 		BackupsDir: workspace.BackupsPath(h.workspace),
 		ExportsDir: workspace.ExportsPath(h.workspace),
 		MinLen:     vault.MinPasswordLen,
@@ -123,14 +163,16 @@ func (h *Handler) renderPage(w http.ResponseWriter, status int, p Page) {
 	}
 }
 
-func (h *Handler) fail(w http.ResponseWriter, status int, msg string) {
-	p := h.pageData()
+// fail mostra a seção de novo com a mensagem de erro.
+func (h *Handler) fail(w http.ResponseWriter, section string, status int, msg string) {
+	p := h.pageData(section)
 	p.Error = msg
 	h.renderPage(w, status, p)
 }
 
-func (h *Handler) done(w http.ResponseWriter, r *http.Request, key, file string) {
-	http.Redirect(w, r, "/settings?ok="+key+"&f="+url.QueryEscape(file), http.StatusSeeOther)
+// done volta para a seção com a mensagem de sucesso (PRG).
+func (h *Handler) done(w http.ResponseWriter, r *http.Request, section, key, file string) {
+	http.Redirect(w, r, "/settings/"+section+"?ok="+key+"&f="+url.QueryEscape(file), http.StatusSeeOther)
 }
 
 // listBackups lista os *.vault.zip de backups/, do mais novo para o mais antigo.
@@ -218,13 +260,13 @@ func (h *Handler) backup(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		h.logger.Error("backup_failed", "error", err)
-		h.fail(w, http.StatusInternalServerError, "Não foi possível criar o backup. Verifique os logs.")
+		h.fail(w, "backup", http.StatusInternalServerError, "Não foi possível criar o backup. Verifique os logs.")
 		return
 	}
 	if err := workspace.SetLastBackupAt(h.workspace, now); err != nil {
 		h.logger.Warn("backup_last_backup_at_failed", "error", err)
 	}
-	h.done(w, r, "backup", filepath.Join(workspace.BackupsDir, filepath.Base(dst)))
+	h.done(w, r, "backup", "backup", filepath.Join(workspace.BackupsDir, filepath.Base(dst)))
 }
 
 // POST /settings/restore (file, password, confirm=1)
@@ -232,7 +274,7 @@ func (h *Handler) restore(w http.ResponseWriter, r *http.Request) {
 	name := r.PostFormValue("file")
 	password := r.PostFormValue("password")
 	if r.PostFormValue("confirm") != "1" {
-		h.fail(w, http.StatusBadRequest, "Confirme que os dados atuais serão substituídos pelos do backup.")
+		h.fail(w, "backup", http.StatusBadRequest, "Confirme que os dados atuais serão substituídos pelos do backup.")
 		return
 	}
 	var found bool
@@ -243,26 +285,26 @@ func (h *Handler) restore(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !found {
-		h.fail(w, http.StatusBadRequest, "Escolha um backup da lista.")
+		h.fail(w, "backup", http.StatusBadRequest, "Escolha um backup da lista.")
 		return
 	}
 	if password == "" {
-		h.fail(w, http.StatusBadRequest, "Digite a senha do backup.")
+		h.fail(w, "backup", http.StatusBadRequest, "Digite a senha do backup.")
 		return
 	}
 
 	src := filepath.Join(workspace.BackupsPath(h.workspace), name)
 	switch err := h.vault.Restore(src, password); {
 	case err == nil:
-		h.done(w, r, "restored", name)
+		h.done(w, r, "backup", "restored", name)
 	case errors.Is(err, vault.ErrVaultWrongPassword):
-		h.fail(w, http.StatusUnauthorized, "Senha do backup incorreta. Nada foi alterado.")
+		h.fail(w, "backup", http.StatusUnauthorized, "Senha do backup incorreta. Nada foi alterado.")
 	case errors.Is(err, vault.ErrVaultCorrupted):
 		h.logger.Error("restore_failed", "error", err)
-		h.fail(w, http.StatusUnprocessableEntity, "O arquivo de backup está corrompido ou não é um backup do BitDash. Nada foi alterado.")
+		h.fail(w, "backup", http.StatusUnprocessableEntity, "O arquivo de backup está corrompido ou não é um backup do BitDash. Nada foi alterado.")
 	default:
 		h.logger.Error("restore_failed", "error", err)
-		h.fail(w, http.StatusInternalServerError, "Não foi possível restaurar. Verifique os logs.")
+		h.fail(w, "backup", http.StatusInternalServerError, "Não foi possível restaurar. Verifique os logs.")
 	}
 }
 
@@ -271,7 +313,7 @@ func (h *Handler) exportTransactions(w http.ResponseWriter, r *http.Request) {
 	var buf bytes.Buffer
 	if _, err := WriteTransactionsCSV(r.Context(), h.db(r), &buf); err != nil {
 		h.logger.Error("export_csv_failed", "error", err)
-		h.fail(w, http.StatusInternalServerError, "Não foi possível exportar as transações. Verifique os logs.")
+		h.fail(w, "export", http.StatusInternalServerError, "Não foi possível exportar as transações. Verifique os logs.")
 		return
 	}
 	h.saveExport(w, r, "transactions", ".csv", "csv", buf.Bytes())
@@ -282,7 +324,7 @@ func (h *Handler) exportDashboard(w http.ResponseWriter, r *http.Request) {
 	var buf bytes.Buffer
 	if err := WriteDashboardJSON(r.Context(), h.db(r), h.now(), &buf); err != nil {
 		h.logger.Error("export_dashboard_failed", "error", err)
-		h.fail(w, http.StatusInternalServerError, "Não foi possível exportar o painel. Verifique os logs.")
+		h.fail(w, "export", http.StatusInternalServerError, "Não foi possível exportar o painel. Verifique os logs.")
 		return
 	}
 	h.saveExport(w, r, "dashboard", ".json", "dashboard", buf.Bytes())
@@ -295,11 +337,11 @@ func (h *Handler) saveExport(w http.ResponseWriter, r *http.Request, prefix, ext
 	}
 	if err != nil {
 		h.logger.Error("export_write_failed", "error", err)
-		h.fail(w, http.StatusInternalServerError, "Não foi possível gravar o arquivo em exports/. Verifique os logs.")
+		h.fail(w, "export", http.StatusInternalServerError, "Não foi possível gravar o arquivo em exports/. Verifique os logs.")
 		return
 	}
 	h.logger.Info("export_written", "file", filepath.Base(dst))
-	h.done(w, r, key, filepath.Join(workspace.ExportsDir, filepath.Base(dst)))
+	h.done(w, r, "export", key, filepath.Join(workspace.ExportsDir, filepath.Base(dst)))
 }
 
 // POST /settings/password (current, password, confirm) (#28)
@@ -307,22 +349,22 @@ func (h *Handler) changePassword(w http.ResponseWriter, r *http.Request) {
 	current := r.PostFormValue("current")
 	next := r.PostFormValue("password")
 	if next != r.PostFormValue("confirm") {
-		h.fail(w, http.StatusBadRequest, "A nova senha e a confirmação não conferem.")
+		h.fail(w, "password", http.StatusBadRequest, "A nova senha e a confirmação não conferem.")
 		return
 	}
 	if next == current {
-		h.fail(w, http.StatusBadRequest, "A nova senha precisa ser diferente da atual.")
+		h.fail(w, "password", http.StatusBadRequest, "A nova senha precisa ser diferente da atual.")
 		return
 	}
 	switch err := h.vault.ChangePassword(current, next); {
 	case err == nil:
-		http.Redirect(w, r, "/settings?ok=password", http.StatusSeeOther)
+		http.Redirect(w, r, "/settings/password?ok=password", http.StatusSeeOther)
 	case errors.Is(err, vault.ErrVaultWrongPassword):
-		h.fail(w, http.StatusUnauthorized, "Senha atual incorreta. A senha não foi trocada.")
+		h.fail(w, "password", http.StatusUnauthorized, "Senha atual incorreta. A senha não foi trocada.")
 	case errors.Is(err, vault.ErrWeakPassword):
-		h.fail(w, http.StatusBadRequest, fmt.Sprintf("A nova senha precisa ter pelo menos %d caracteres.", vault.MinPasswordLen))
+		h.fail(w, "password", http.StatusBadRequest, fmt.Sprintf("A nova senha precisa ter pelo menos %d caracteres.", vault.MinPasswordLen))
 	default:
 		h.logger.Error("change_password_failed", "error", err)
-		h.fail(w, http.StatusInternalServerError, "Não foi possível trocar a senha. O cofre continua com a senha antiga.")
+		h.fail(w, "password", http.StatusInternalServerError, "Não foi possível trocar a senha. O cofre continua com a senha antiga.")
 	}
 }

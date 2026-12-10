@@ -79,6 +79,14 @@ Na primeira abertura você escolhe a moeda base (nenhuma vem marcada) e cria a s
 | :---: | :---: |
 | <img src="docs/images/v0/transacoes-claro.png" alt="Tela de transações no tema claro, com filtros por ativo, tipo e período" width="440"> | <img src="docs/images/v0/transacoes-escuro.png" alt="Tela de transações no tema escuro" width="440"> |
 
+### Configurações
+
+Menu lateral com **Backup e restauração**, **Exportar**, **Senha do cofre** e **Aparência**; a seção escolhida abre à direita.
+
+| Tema claro | Tema escuro |
+| :---: | :---: |
+| <img src="docs/images/v1/configuracoes-claro.png" alt="Tela de configurações no tema claro, com o menu lateral e a seção Backup e restauração aberta" width="440"> | <img src="docs/images/v1/configuracoes-escuro.png" alt="Tela de configurações no tema escuro" width="440"> |
+
 ---
  
 ## 🚀 Início rápido
@@ -349,6 +357,8 @@ Mudanças documentadas seguem o formato [Keep a Changelog](https://keepachangelo
 - ADR 0002: cálculo do painel só em Go.
 - Tela Configurações: backup cifrado, restauração com senha e confirmação, exportação de transações (CSV para Excel pt-BR) e do painel (JSON) (#38).
 - Troca da senha do cofre em Configurações, com regravação atômica (#28).
+### Changed
+- Configurações com menu lateral (Dados, Segurança, Preferências) e uma seção por vez, cada uma com sua URL; nova seção Aparência com o tema (#73).
 ### Removed
 - Motor analítico em Python (pasta analytics/, BITDASH_PYTHON_PATH e job python do CI); o app fica 100% em Go (#58, substitui o #37).
 ### Security
